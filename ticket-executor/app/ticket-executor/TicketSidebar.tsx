@@ -177,11 +177,11 @@ export default function TicketSidebar({
   };
 
   return (
-    <aside className="te-pane-list" style={{ width: "388px", flex: "0 0 388px", display: "flex", flexDirection: "column", borderRight: "1px solid rgba(255,255,255,.05)", background: "var(--te-sidebar-bg)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", minHeight: 0 }}>
+    <aside className="te-pane-list" style={{ width: "388px", flex: "0 0 388px", display: "flex", flexDirection: "column", borderRight: "1px solid var(--te-hairline)", background: "var(--te-sidebar-bg)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", minHeight: 0 }}>
       <div style={{ padding: "18px 18px 12px", display: "flex", flexDirection: "column", gap: "12px", flex: "0 0 auto" }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
           <motion.h2 key={scope} initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} style={displayText("heading")}>{SCOPE_LABEL[scope]}</motion.h2>
-          <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: FONT.sm, fontWeight: 600, background: "linear-gradient(90deg,var(--te-faint) 0%,var(--te-faint) 30%,#FFD9BE 45%,var(--accent) 52%,var(--te-faint) 65%,var(--te-faint) 100%)", backgroundSize: "220% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "subtitleFlow 3.2s linear infinite" }}>{(activeFilters > 0 || q) ? `${filtered.length}/${tickets.length}` : tickets.length} tickets</span>
+          <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: FONT.sm, fontWeight: 600, background: "linear-gradient(90deg,var(--te-faint) 0%,var(--te-faint) 30%,var(--te-sheen-text) 45%,var(--accent) 52%,var(--te-faint) 65%,var(--te-faint) 100%)", backgroundSize: "220% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "subtitleFlow 3.2s linear infinite" }}>{(activeFilters > 0 || q) ? `${filtered.length}/${tickets.length}` : tickets.length} tickets</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           {selectMode ? (
@@ -257,8 +257,8 @@ export default function TicketSidebar({
             <LoadingRing size={78} />
           </div>
         )}
-        {!loading && loadError && <div style={{ color: "#FF8F8F", fontSize: FONT.base, lineHeight: 1.5, ...tintedCard("danger", { padding: "14px", radius: "10px" }) }}>{loadError}</div>}
-        {!loading && !loadError && ticketsNotice && <div style={{ color: "#C7A98A", fontSize: FONT.base, lineHeight: 1.5, ...tintedCard("warning", { padding: "14px", radius: "10px" }) }}>{ticketsNotice}</div>}
+        {!loading && loadError && <div style={{ color: "var(--te-danger-text)", fontSize: FONT.base, lineHeight: 1.5, ...tintedCard("danger", { padding: "14px", radius: "10px" }) }}>{loadError}</div>}
+        {!loading && !loadError && ticketsNotice && <div style={{ color: "var(--te-warning)", fontSize: FONT.base, lineHeight: 1.5, ...tintedCard("warning", { padding: "14px", radius: "10px" }) }}>{ticketsNotice}</div>}
         {!loading && !loadError && !ticketsNotice && filtered.length === 0 && <div style={{ color: "var(--te-faint)", fontSize: FONT.base, padding: "18px 6px" }}>No tickets match.</div>}
         {!loading && scope !== "board" && filtered.map(renderRow)}
         {!loading && scope === "board" && byBoardColumn(filtered).map(([column, rows]) => (
@@ -266,7 +266,7 @@ export default function TicketSidebar({
             <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 4px 2px" }}>
               <span style={{ fontFamily: "var(--te-font-display)", fontSize: FONT.sm, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase", color: COLORS.textDim }}>{column}</span>
               <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: FONT.xs, color: COLORS.textMuted }}>{rows.length}</span>
-              <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,.06)" }} />
+              <div style={{ flex: 1, height: "1px", background: "var(--te-hairline)" }} />
             </div>
             {rows.map(renderRow)}
           </div>

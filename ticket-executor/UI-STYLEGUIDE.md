@@ -29,6 +29,10 @@ Read this file and skim `lib/ui.ts` before editing UI.
 - **Tokens are `var(--te-*)` strings** — never concatenate (`COLORS.x + "55"` paints nothing); use
   `color-mix(in srgb, ${token} 33%, transparent)`. SVG: `style={{ fill: token }}`, not `fill=`. Canvas / three.js: `resolveColor(token)`.
 - A new token goes in `:root` of `globals.css`, then (if shared) into `COLORS` / `SURFACE` / `FONT`.
+- **Light / dark:** `:root` is dark; `:root[data-theme="light"]` re-declares the same tokens (`ThemeProvider`, localStorage `te-theme`, OS
+  preference when unset; head script stamps it pre-paint). **A new token needs a value in both blocks.** Never a raw
+  `rgba(255,255,255,…)` or hex for a surface/text — use `--te-wash`, `--te-hairline`, `--te-accent-wash`, `--te-danger-text`,
+  `--te-shadow-deep`. The three.js backdrop is dark-only: it does not render in light.
 
 ## 3. Need → use
 
@@ -48,6 +52,9 @@ Read this file and skim `lib/ui.ts` before editing UI.
 | Banner / notice shown by condition | `AnimatePresence` + `Reveal` (same file) |
 | Block shown by condition inside a flex/grid column with `gap` (bulk-action bar, editor card, status row) | `AnimatePresence` + `<Reveal gap={n}>` — `n` = the parent's gap in px, so the gap grows with the block and nothing jumps |
 | Block that opens inside a card (translation, details) | `Collapse open={…}` |
+| Brand logo | `DMark` (app/Mascot.tsx) — sidebar, home; never a hand-drawn glyph. Icons in `public/icons` + `app/icon.svg` are the same shape |
+| Mascot | `Mascot` (`pose`: idle, wave, thumbs, laptop, think, fly, chart, tool, scan — one per page, see `PageBanner` callers; `interactive` = eyes follow pointer, click hops; `fluid` sizes to its box). Colours are `--te-mascot-*` tokens; motion is `te-mascot-*` classes. A new pose is added in `Mascot.tsx` + its keyframes in `globals.css` |
+| Page banner (mascot + one line) | `PageBanner` (app/(app)/PageBanner.tsx), directly under the page header; not on canvas pages: Workflow pins a small run-aware `Mascot` (`te-wf-mascot`) in the canvas corner instead |
 | Code / log | `codeBlock()` |
 | Tooltip | `Tooltip` |
 

@@ -60,6 +60,24 @@
   --te-ease-out: cubic-bezier(.25,.46,.45,.94);
 
   --te-selection-bg: rgba(251,114,80,.35);
+  --te-selection-text: #fff;
+
+  /* neutral overlays + text-on-tint, themed (were inline rgba(255,255,255,…) / hex) */
+  --te-wash: rgba(255,255,255,.04);       /* hover / code-chip fill */
+  --te-wash-strong: rgba(255,255,255,.08);
+  --te-hairline: rgba(255,255,255,.06);   /* divider on a panel */
+  --te-accent-wash: rgba(251,114,80,.12); /* selected / active row */
+  --te-danger-text: #FF8F8F;
+  --te-sheen-text: #FFD9BE;               /* the moving highlight in gradient captions */
+  --te-shadow-deep: #000;
+  --te-theme-color: #0A1F2B;
+
+  /* D-Agent mascot + mark (app/Mascot.tsx) */
+  --te-mascot-shell: #FFF4EE;
+  --te-mascot-shade: #D9B9AB;
+  --te-mascot-visor: #0B1A24;
+  --te-mascot-glow: #FFC15E;
+  --te-mascot-deep: #B8391B;
 
   /* tinted banner cards (tintedCard) and toast shells */
   --te-tint-success-bd: rgba(53,214,164,.28);
@@ -137,11 +155,116 @@
   --te-scroll-hover: rgba(255,255,255,.24);
 }
 
+/* ----------------------------------------------------------------------------
+   LIGHT THEME — same token names, a light palette. Selected by
+   <html data-theme="light"> (stamped before paint by the head script in
+   app/layout.tsx, toggled by ThemeProvider). Dark is the default :root above.
+   Brand accent / on-accent stay put so the logo and primary buttons look the same.
+   ---------------------------------------------------------------------------- */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --te-accent: #E8532E;
+  --te-success: #0E9F78;
+  --te-danger: #D93B3B;
+  --te-warning: #B7791F;
+  --te-info: #2F6FDB;
+  --te-indigo: #5865C4;
+  --te-text: #0F1B24;
+  --te-text-soft: #26343D;
+  --te-text-dim: #45545E;
+  --te-text-muted: #5F6E78;
+  --te-faint: #85939C;
+  --te-border: rgba(15,27,36,.14);
+  --te-border-subtle: rgba(15,27,36,.08);
+  --te-panel-bg: #FFFFFF;
+  --te-panel-bg-dark: #EEF2F5;
+
+  --te-app-bg: #F2F5F8;
+  --te-inset-bg: #E8EDF1;
+  --te-inset-bg-focus: #DCE3E9;
+  --te-modal-bg: #FFFFFF;
+  --te-raised-bg: #FFFFFF;
+  --te-header-bg: rgba(255,255,255,.80);
+  --te-sidebar-bg: rgba(250,252,253,.92);
+  --te-page-veil: linear-gradient(110deg,rgba(242,245,248,.55) 0%,rgba(242,245,248,.25) 52%,rgba(242,245,248,0) 100%);
+  --te-scrim: rgba(15,27,36,.40);
+  --te-menu-bg: #DCE6F7;
+
+  --te-selection-bg: rgba(232,83,46,.25);
+  --te-selection-text: #0F1B24;
+  --te-wash: rgba(15,27,36,.04);
+  --te-wash-strong: rgba(15,27,36,.08);
+  --te-hairline: rgba(15,27,36,.08);
+  --te-accent-wash: rgba(232,83,46,.10);
+  --te-danger-text: #B42323;
+  --te-sheen-text: #FFFFFF;
+  --te-shadow-deep: rgba(15,27,36,.35);
+  --te-theme-color: #F2F5F8;
+  --te-mascot-shell: #FFFFFF;
+  --te-mascot-shade: #C9D2D9;
+  --te-mascot-visor: #0F2230;
+  --te-mascot-glow: #F59E2B;
+  --te-mascot-deep: #B8391B;
+
+  --te-tint-success-bd: rgba(14,159,120,.35);
+  --te-tint-success-bg: rgba(14,159,120,.09);
+  --te-tint-danger-bd: rgba(217,59,59,.35);
+  --te-tint-danger-bg: rgba(217,59,59,.08);
+  --te-tint-warning-bd: rgba(183,121,31,.38);
+  --te-tint-warning-bg: rgba(183,121,31,.10);
+  --te-tint-accent-bd: rgba(232,83,46,.32);
+  --te-tint-accent-bg: linear-gradient(120deg,rgba(232,83,46,.10),rgba(232,83,46,.03));
+
+  --te-hue-purple: #6D5BD6;   --te-hue-purple-tint: rgba(109,91,214,.12);
+  --te-hue-red: #D93B3B;      --te-hue-red-tint: rgba(217,59,59,.12);
+  --te-hue-blue: #2F6FDB;     --te-hue-blue-tint: rgba(47,111,219,.12);
+  --te-hue-green: #0E9F78;    --te-hue-green-tint: rgba(14,159,120,.12);
+  --te-hue-amber: #B7791F;    --te-hue-amber-tint: rgba(183,121,31,.13);
+  --te-hue-orange: #C8601A;   --te-hue-orange-tint: rgba(200,96,26,.12);
+  --te-hue-neutral: #5F6E78;
+
+  --te-btn-success-fill: #D6F3EA;
+  --te-btn-success-text: #0A7358;
+  --te-btn-success-sheen: #7FD8BD;
+  --te-btn-warning-fill: #E6ECF0;
+  --te-btn-warning-text: #26343D;
+  --te-btn-danger-fill: #FBE1E1;
+  --te-btn-danger-text: #B42323;
+  --te-btn-danger-sheen: #F2A3A3;
+  --te-btn-outline-border: #C5CFD6;
+  --te-btn-outline-text: #26343D;
+  --te-btn-ghost-fill: #E8EDF1;
+  --te-nav-toggle-fill: rgba(232,237,241,.8);
+  --te-btn-ghost-text: #0F1B24;
+  --te-tab-fill: #E8EDF1;
+  --te-tab-text: #0F1B24;
+  --te-tab-disabled-text: #A5B1B9;
+
+  --te-wf-dot: rgba(15,27,36,.35);
+  --te-lane-bg: rgba(15,27,36,.03);
+  --te-lane-border: rgba(15,27,36,.09);
+  --te-node-bg: #FFFFFF;
+  --te-node-shadow: 0 6px 18px rgba(15,27,36,.12);
+  --te-port: #8593A0;
+  --te-edge-faint: #A9B7C2;
+  --te-phase-prepare: #6B7A90;
+  --te-phase-understand: #6F5FD8;
+  --te-phase-build: #1E8FC4;
+  --te-phase-verify: #B7791F;
+  --te-phase-publish: #1F9A68;
+  --te-minimap-bg: rgba(255,255,255,.94);
+  --te-sheet-shadow: 0 -10px 30px rgba(15,27,36,.15);
+
+  --te-scroll: rgba(15,27,36,.20);
+  --te-scroll-hover: rgba(15,27,36,.32);
+}
+
 /* Ported verbatim from the prototype (Ticket Executor.dc.html) — do not restyle. */
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;height:100%;background:var(--te-app-bg);color:var(--te-text);}
+:root{color-scheme:dark;}
 body{font-family:var(--te-font-ui);-webkit-font-smoothing:antialiased;}
-::selection{background:var(--te-selection-bg);color:#fff;}
+::selection{background:var(--te-selection-bg);color:var(--te-selection-text);}
 button{font-family:inherit;}
 input{font-family:inherit;}
 input[type=checkbox],input[type=radio]{accent-color:var(--te-accent);}
@@ -266,6 +389,94 @@ html.te-ring-static{--te-ring-image:linear-gradient(var(--te-btn-outline-border)
   .te-lc-spark { display: none; }
 }
 
+/* D-Agent mascot, logo mark and page banner. Every moving part is a class so
+   reduced motion can switch it off in one place. */
+.te-mascot, .te-dmark { filter: drop-shadow(0 6px 16px color-mix(in srgb, var(--te-accent) 40%, transparent)); }
+.te-mascot g, .te-mascot ellipse, .te-mascot path, .te-mascot circle, .te-dmark g { transform-box: fill-box; transform-origin: center; }
+/* groups positioned by an SVG transform attribute keep the user-space origin, or they shift */
+.te-mascot g.te-static { transform-box: view-box; transform-origin: 0 0; }
+.te-mascot-body { animation: mascotFloat 4s ease-in-out infinite; }
+.te-mascot-head { transform-origin: 50% 90%; animation: mascotTilt 5.2s ease-in-out infinite; }
+.te-mascot-cape { transform-origin: 100% 20%; animation: mascotCape 3.2s ease-in-out infinite; }
+.te-mascot-halo { animation: mascotHalo 4.6s ease-in-out infinite; }
+.te-mascot-shadow { transform-origin: 50% 50%; animation: mascotShadow 4s ease-in-out infinite; }
+.te-mascot-ear { animation: mascotEar 2.4s ease-in-out infinite; }
+.te-mascot-antenna { animation: mascotTwinkle 2.8s ease-in-out infinite; }
+.te-mascot-eyes { transform: translate(calc(var(--mx, 0) * 5px), calc(var(--my, 0) * 3px)); transition: transform .25s var(--te-ease-out); }
+.te-mascot-blink { transform-origin: 50% 80%; animation: mascotBlink 4.6s infinite; }
+.te-mascot-arm { transform-origin: 50% 8%; }
+.te-mascot[data-pose="wave"] .te-mascot-arm { animation: mascotWave 1.5s ease-in-out infinite; }
+.te-mascot-thumb { transform-origin: 50% 20%; animation: mascotThumb 1.8s ease-in-out infinite; }
+.te-mascot-type { animation: mascotType 2.4s linear infinite; }
+.te-mascot-laptop { animation: mascotTap .6s ease-in-out infinite; }
+.te-mascot-chin { transform-origin: 100% 40%; animation: mascotChin 3s ease-in-out infinite; }
+.te-mascot-bubble { animation: mascotBubble 3s ease-in-out infinite; }
+.te-mascot-dot { animation: mascotDot 1.4s ease-in-out infinite; }
+.te-mascot-dot--b { animation-delay: .2s; }
+.te-mascot-dot--c { animation-delay: .4s; }
+.te-mascot-bar { transform-origin: 50% 100%; animation: mascotBar 2.6s ease-in-out infinite; }
+.te-mascot-bar--b { animation-delay: .25s; }
+.te-mascot-bar--c { animation-delay: .5s; }
+.te-mascot-speed { stroke-dasharray: 28 60; animation: mascotSpeed .9s linear infinite; }
+.te-mascot-speed--b { animation-delay: .3s; }
+.te-mascot-speed--c { animation-delay: .6s; }
+.te-mascot-wrench { transform-origin: 0 0; animation: mascotWrench 1.6s ease-in-out infinite; }
+.te-mascot-lens { animation: mascotLens 3.2s ease-in-out infinite; }
+.te-mascot-tick { animation: mascotTick 3.2s ease-in-out infinite; }
+.te-mascot[data-pose="fly"] .te-mascot-body { animation-duration: 2.2s; }
+.te-mascot-spark { animation: mascotTwinkle 2.6s ease-in-out infinite; }
+.te-mascot-spark--b { animation-delay: .6s; }
+.te-mascot-spark--c { animation-delay: 1.2s; }
+.te-mascot-spark--d { animation-delay: 1.8s; }
+.te-mascot-chest { animation: mascotTwinkle 2.2s ease-in-out infinite; }
+.te-mascot--hop .te-mascot-body { animation: mascotHop .7s var(--te-ease-expo); }
+.te-mascot--hop .te-mascot-spark { animation: mascotBurst .7s var(--te-ease-out); }
+.te-dmark-sweep { animation: dmarkSweep 3.6s ease-in-out infinite; }
+.te-dmark-star { animation: mascotTwinkle 2.4s ease-in-out infinite; }
+.te-dmark { animation: mascotFloat 4.4s ease-in-out infinite; }
+.te-wf-mascot { position: absolute; z-index: 4; top: 4px; right: 10px; width: 220px; opacity: .95; pointer-events: none; }
+.te-wf-mascot > * { pointer-events: auto; }
+.te-banner-mascot { flex: 0 0 auto; width: 200px; margin: -18px 0 -24px; }
+.te-banner-star { position: absolute; width: 12px; height: 12px; pointer-events: none; background: var(--te-mascot-glow); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; animation: bannerDrift 7s ease-in-out infinite; animation-delay: var(--d, 0s); left: var(--x, 70%); top: var(--y, 30%); }
+.te-banner-trail { position: absolute; right: 0; top: 50%; height: 2px; width: min(46%, 520px); pointer-events: none; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--te-accent) 55%, transparent)); transform-origin: right; animation: bannerTrail 5s ease-in-out infinite; }
+.te-home-scene { position: absolute; z-index: 1; right: 0; top: 60px; bottom: 0; width: min(66vw, 900px); pointer-events: none; }
+.te-home-scene > * { pointer-events: auto; }
+.te-home-crew { position: absolute; left: var(--x); top: var(--y); width: var(--w); animation: fadeUp .8s var(--te-ease-expo) both, homeChip 6s ease-in-out infinite; animation-delay: var(--d, 0s), calc(var(--d, 0s) + .8s); }
+.te-home-mascot { position: absolute; left: 50%; top: 50%; width: min(104%, 860px); transform: translate(-50%, -50%); }
+.te-banner-sheen { position: absolute; top: 0; left: -30%; width: 30%; height: 100%; pointer-events: none; background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--te-accent) 14%, transparent), transparent); animation: sheen 6s ease-in-out infinite; }
+@keyframes mascotThumb { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.08); } }
+@keyframes mascotType { 0% { stroke-dashoffset: 60; } 60%, 100% { stroke-dashoffset: 0; } }
+@keyframes mascotTap { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes mascotChin { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-8deg); } }
+@keyframes mascotBubble { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.04); } }
+@keyframes mascotDot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+@keyframes mascotBar { 0%, 100% { transform: scaleY(.25); } 40% { transform: scaleY(1); } 70% { transform: scaleY(.6); } }
+@keyframes mascotSpeed { from { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: -88; opacity: .2; } }
+@keyframes mascotWrench { 0%, 100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
+@keyframes mascotLens { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-10px, 8px); } }
+@keyframes mascotTick { 0%, 40% { stroke-dashoffset: 30; } 60%, 100% { stroke-dashoffset: 0; } }
+@keyframes bannerDrift { 0% { opacity: 0; transform: translateY(14px) scale(.4) rotate(0deg); } 35%, 65% { opacity: .9; transform: translateY(0) scale(1) rotate(45deg); } 100% { opacity: 0; transform: translateY(-14px) scale(.4) rotate(90deg); } }
+@keyframes bannerTrail { 0%, 100% { transform: scaleX(.3); opacity: .3; } 50% { transform: scaleX(1); opacity: 1; } }
+@keyframes homeChip { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes dmarkSweep { 0%, 35% { transform: translateX(0) skewX(-18deg); } 80%, 100% { transform: translateX(100px) skewX(-18deg); } }
+@keyframes mascotShadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.82); opacity: .6; } }
+@keyframes mascotFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes mascotTilt { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes mascotCape { 0%, 100% { transform: rotate(0deg) skewY(0deg); } 50% { transform: rotate(-5deg) skewY(-4deg); } }
+@keyframes mascotHalo { 0%, 100% { opacity: .55; transform: scale(.95); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes mascotEar { 0%, 100% { filter: drop-shadow(0 0 2px var(--te-accent)); } 50% { filter: drop-shadow(0 0 7px var(--te-accent)); } }
+@keyframes mascotTwinkle { 0%, 100% { transform: scale(.55) rotate(0deg); opacity: .5; } 50% { transform: scale(1.1) rotate(45deg); opacity: 1; } }
+@keyframes mascotBlink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+@keyframes mascotWave { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(-16deg); } }
+@keyframes mascotHop { 0% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(6px) scale(1.06, .92); } 55% { transform: translateY(-22px) scale(.96, 1.06); } 100% { transform: translateY(0) scale(1, 1); } }
+@keyframes mascotBurst { 0% { transform: scale(.4) rotate(0deg); opacity: 1; } 100% { transform: scale(1.8) rotate(120deg); opacity: .2; } }
+@media (prefers-reduced-motion: reduce) {
+  .te-mascot *, .te-dmark, .te-dmark *, .te-banner-sheen { animation: none !important; transition: none !important; }
+  .te-banner-sheen { display: none; }
+  .te-banner-star, .te-banner-trail, .te-home-crew { animation: none !important; }
+  .te-banner-star { opacity: .6; }
+}
+
 /* Global interaction feedback — every button/link across the app gets the
    same lively hover lift + energetic press-down, so no clickable element
    ever feels inert. Pseudo-classes only (no JS mouse handlers needed):
@@ -287,7 +498,7 @@ button:disabled{cursor:not-allowed;}
 .te-action-btn[data-state="off"]{opacity:.4;filter:grayscale(.8);box-shadow:none;}
 /* Tooltip layer (app/Tooltip.tsx): fades in after a short delay instead of the
    browser's abrupt native title popup. */
-.te-tip{position:fixed;z-index:200;pointer-events:none;max-width:260px;padding:6px 10px;border-radius:7px;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--te-text);background:var(--te-raised-bg);border:1px solid var(--te-border);box-shadow:0 12px 30px -12px #000;opacity:0;transform:translateY(3px);transition:opacity .18s ease,transform .24s var(--te-ease-expo);}
+.te-tip{position:fixed;z-index:200;pointer-events:none;max-width:260px;padding:6px 10px;border-radius:7px;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--te-text);background:var(--te-raised-bg);border:1px solid var(--te-border);box-shadow:0 12px 30px -12px var(--te-shadow-deep);opacity:0;transform:translateY(3px);transition:opacity .18s ease,transform .24s var(--te-ease-expo);}
 .te-tip[data-show="true"]{opacity:1;transform:translateY(0);}
 @media (hover:none){.te-tip{display:none;}}
 @media (prefers-reduced-motion: reduce){.te-tip,.te-tip[data-show="true"]{transition:opacity .01s;transform:none;}}
@@ -325,7 +536,7 @@ button:disabled{cursor:not-allowed;}
 .te-rich code{font-family:var(--font-mono),'JetBrains Mono',monospace;font-size:12.5px;background:var(--te-panel-bg-dark);border:1px solid var(--te-border);border-radius:5px;padding:1px 5px;color:var(--te-text-soft);}
 .te-rich pre{background:var(--te-panel-bg-dark);border:1px solid var(--te-border);border-radius:11px;padding:13px 15px;overflow-x:auto;margin:0 0 12px;}
 .te-rich pre code{border:none;background:none;padding:0;}
-.te-rich blockquote{margin:0 0 10px;padding:8px 13px;border-left:3px solid var(--te-btn-outline-border);background:rgba(255,255,255,.02);border-radius:0 8px 8px 0;color:var(--te-text-dim);}
+.te-rich blockquote{margin:0 0 10px;padding:8px 13px;border-left:3px solid var(--te-btn-outline-border);background:var(--te-wash);border-radius:0 8px 8px 0;color:var(--te-text-dim);}
 .te-rich hr{border:none;border-top:1px solid var(--te-border-subtle);margin:16px 0;}
 .te-rich table{border-collapse:collapse;width:100%;margin:0 0 12px;font-size:14px;border:1px solid var(--te-border-subtle);border-radius:9px;overflow:hidden;}
 .te-rich th,.te-rich td{border:1px solid var(--te-border-subtle);padding:7px 11px;text-align:left;vertical-align:top;}
@@ -466,6 +677,12 @@ button:disabled{cursor:not-allowed;}
 
   /* Controls that are read-only or duplicated elsewhere give up their space. */
   .te-mobile-hide { display: none !important; }
+  .te-home-scene { top: calc(56px + env(safe-area-inset-top)); bottom: auto; left: 0; width: auto; height: 38%; }
+  .te-home-mascot { width: min(64%, 260px); top: 50%; }
+    .te-banner-star { display: none; }
+  .te-wf-mascot { width: 130px; top: 4px; right: 6px; }
+  .te-banner-mascot { width: 120px; margin: -10px 0 -14px; }
+  .te-banner { padding: 8px 14px 8px 8px !important; gap: 8px !important; }
 
   /* The connected organization stays in the header — it is the only place it
      can be switched — but its name truncates instead of pushing the page title

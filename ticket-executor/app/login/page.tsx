@@ -5,6 +5,7 @@ import { Reveal } from "../Collapse";
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Reactor from "../Reactor";
+import Mascot from "../Mascot";
 import { COLORS, FONT, ctaButtonStyle, logoText, modalShellStyle, ringBorder, tintedCard, chipShape } from "@/lib/ui";
 import { useBoltsContext } from "../BoltsContext";
 
@@ -78,12 +79,10 @@ export default function LoginPage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "13px", animation: "fadeUp .45s both" }}>
-          <div style={{ width: "38px", height: "38px", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 22px -8px var(--accent)", ...ringBorder({ fill: "var(--accent)", variant: "filled", duration: 3.4 }) }}>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M8 5l8 7-8 7" stroke="#0B0C10" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </div>
+          <Mascot size={104} pose="wave" interactive />
           <div style={{ display: "flex", flexDirection: "column", lineHeight: 1 }}>
             <span style={logoText(FONT.xl)}>D-Agent</span>
-            <span style={{ fontSize: FONT.xs, letterSpacing: ".16em", fontWeight: 600, marginTop: "5px", background: "linear-gradient(90deg,var(--te-faint) 0%,var(--te-faint) 30%,#FFD9BE 45%,var(--accent) 52%,var(--te-faint) 65%,var(--te-faint) 100%)", backgroundSize: "220% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "subtitleFlow 3.2s linear infinite" }}>SIGN IN TO CONTINUE</span>
+            <span style={{ fontSize: FONT.xs, letterSpacing: ".16em", fontWeight: 600, marginTop: "5px", background: "linear-gradient(90deg,var(--te-faint) 0%,var(--te-faint) 30%,var(--te-sheen-text) 45%,var(--accent) 52%,var(--te-faint) 65%,var(--te-faint) 100%)", backgroundSize: "220% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "subtitleFlow 3.2s linear infinite" }}>SIGN IN TO CONTINUE</span>
           </div>
         </div>
 
@@ -137,7 +136,7 @@ export default function LoginPage() {
         <AnimatePresence initial={false}>
         {error && (
           <Reveal key="r">
-          <div style={{ ...tintedCard("danger", { padding: "10px 13px", radius: "9px" }), fontSize: FONT.base, color: "#FFB3AD", animation: "fadeUp .3s both" }}>
+          <div style={{ ...tintedCard("danger", { padding: "10px 13px", radius: "9px" }), fontSize: FONT.base, color: "var(--te-btn-danger-text)", animation: "fadeUp .3s both" }}>
             {error}
           </div>
           </Reveal>

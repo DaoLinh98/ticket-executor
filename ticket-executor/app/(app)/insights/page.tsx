@@ -13,6 +13,7 @@ import { useLiveInvalidate } from "../../useLive";
 import LoadingRing from "../../ticket-executor/LoadingRing";
 import { MONO } from "../../ticket-executor/workflow/parts";
 import PageHeading from "../PageHeading";
+import PageBanner from "../PageBanner";
 import NotificationCenter from "../NotificationCenter";
 import ProviderBadge from "../ProviderBadge";
 import PageToolbar from "../PageToolbar";
@@ -306,6 +307,7 @@ export default function InsightsPage() {
         <NotificationCenter />
         <ProviderBadge />
       </header>
+      <PageBanner title="Numbers, at a glance" text="See what each run costs and how fast D-Agent is moving." pose="chart" />
       <Suspense>
         <Insights />
       </Suspense>

@@ -12,6 +12,7 @@ import { COLORS, FONT, card, clipCorner, ctaButtonStyle, fieldLabel, pill, tinte
 import type { Check, CheckGroup, CheckStatus, PreflightResult } from "@/lib/preflight";
 import ProviderBadge from "../ProviderBadge";
 import PageHeading from "../PageHeading";
+import PageBanner from "../PageBanner";
 import NotificationCenter from "../NotificationCenter";
 import { PREFLIGHT_KEY, fetchPreflight, usePreflight } from "../../queries";
 import DesktopOnly from "../DesktopOnly";
@@ -108,6 +109,7 @@ function SystemCheckPageInner() {
         <NotificationCenter />
         <ProviderBadge />
       </header>
+      <PageBanner title="Checking the engine" text="D-Agent verifies every connection so runs do not fail midway." pose="scan" />
 
       <main className="te-scroll te-main" style={{ position: "relative", zIndex: 1, flex: 1, minHeight: 0, display: "flex", flexDirection: "column", overflowY: "auto", padding: "20px 28px", background: "var(--te-page-veil)" }}>
         {loading ? (

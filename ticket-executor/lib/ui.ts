@@ -375,7 +375,7 @@ export function modalShellStyle(opts?: { radius?: string }): CSSProperties {
     border: `1px solid ${COLORS.border}`,
     borderRadius: opts?.radius ?? "16px",
     background: SURFACE.modal,
-    boxShadow: "0 40px 90px -30px #000",
+    boxShadow: "0 40px 90px -30px var(--te-shadow-deep)",
     animation: "slideIn .5s both",
   };
 }
@@ -519,7 +519,7 @@ export function dropdownPanelStyle(opts?: {
     border: `1px solid ${COLORS.border}`,
     borderRadius: "11px",
     background: SURFACE.inset,
-    boxShadow: "0 22px 54px -24px #000",
+    boxShadow: "0 22px 54px -24px var(--te-shadow-deep)",
     padding: "5px",
     transformOrigin: "top",
     animation: "popIn .22s both",
@@ -542,7 +542,7 @@ export function pill(opts: {
 }): CSSProperties {
   const {
     color,
-    background = "rgba(255,255,255,.04)",
+    background = "var(--te-wash)",
     border,
     size = "sm",
     weight = 600,

@@ -4,6 +4,7 @@ import type { MouseEvent } from "react";
 import SprintPicker, { type IterationOption } from "../SprintPicker";
 import ProviderBadge from "../(app)/ProviderBadge";
 import PageHeading from "../(app)/PageHeading";
+import PageBanner from "../(app)/PageBanner";
 import type { ProviderMeta } from "@/lib/providers";
 import { tabStyle } from "@/lib/ui";
 import { SCOPE_LABEL, TICKET_SCOPES, type TicketScope } from "@/lib/ticketScope";
@@ -52,6 +53,7 @@ export default function AppHeader({
         <ProviderBadge provider={pm.id} />
       </header>
 
+      <PageBanner title="Ready when you are" text="Pick a ticket and D-Agent will branch, build, verify and open the pull request." pose="laptop" />
       <PageToolbar>
         <SprintPicker label={selectedProject} options={projectOptions} value={selectedProject} onSelect={onSelectProject} leading={projectLeading} />
         {/* Which view of the project's work. Segmented rather than a fourth

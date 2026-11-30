@@ -155,7 +155,7 @@ export default function Combobox({
                   borderRadius: "7px",
                   border: "none",
                   cursor: "pointer",
-                  background: isActive || isSel ? "rgba(251,114,80,.12)" : "transparent",
+                  background: isActive || isSel ? "var(--te-accent-wash)" : "transparent",
                   color: isSel ? "var(--accent)" : "var(--te-text-soft)",
                   fontFamily: "var(--font-mono), monospace",
                   fontSize: FONT.base,

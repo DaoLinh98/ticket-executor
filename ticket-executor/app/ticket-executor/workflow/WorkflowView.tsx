@@ -35,6 +35,7 @@ import SelectMenu from "../../SelectMenu";
 import { useLiveInvalidate } from "../../useLive";
 import { RUNS_KEY, fetchRunRows, fetchRunView, planRowKey, runViewKey, ticketCommitsKey, usePlanRow } from "../../queries";
 import LoadingRing from "../LoadingRing";
+import Mascot, { type Pose } from "../../Mascot";
 import { useNow } from "../execution/useNow";
 import { RefusalCard, StateBanner, WorkflowHud, type WorkflowMode } from "./Chrome";
 import NodeInspector, { type InspectorTab, type LogFilter, type SheetState } from "./NodeInspector";
@@ -205,6 +206,9 @@ export default function WorkflowView() {
 
   const live = !!run && (run.state === "running" || run.state === "preparing");
   const liveish = live || run?.state === "waiting";
+  // The mascot mirrors the run: types while it works, wonders while it waits on a person,
+  // investigates a failure, cheers a success.
+  const mascotPose: Pose = run?.state === "failed" ? "scan" : run?.state === "waiting" ? "think" : live ? "laptop" : run?.state === "succeeded" ? "thumbs" : "idle";
   const curId = run?.currentNodeId ?? "admission";
   const selected = layout.nodes.find((n) => n.id === (ui.sel ?? curId)) ?? layout.nodes.find((n) => n.id === curId) ?? layout.nodes[0];
   const tab: InspectorTab = ui.tab ?? (run && (run.state === "failed" || run.state === "succeeded") && !ui.sel ? "run" : "node");
@@ -407,8 +411,11 @@ export default function WorkflowView() {
       ) : runsQ.error || (runId && viewQ.error) ? (
         <div style={{ ...tintedCard("danger"), margin: 16, fontSize: FONT.base }}>{(runsQ.error ?? viewQ.error)?.message}</div>
       ) : empty ? (
-        <div style={{ ...card(), margin: 16, fontSize: FONT.base, color: COLORS.textMuted }}>
-          {ticketParam ? `${ticketParam} has no D-Agent run yet.` : "No D-Agent run yet."} Runs started from Flow Runner or Ticket Execution show up here live.
+        <div style={{ ...card(), margin: 16, fontSize: FONT.base, color: COLORS.textMuted, display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+          <div style={{ width: "min(220px, 60%)", flex: "0 0 auto" }}><Mascot fluid pose="fly" interactive /></div>
+          <div style={{ flex: "1 1 240px" }}>
+            {ticketParam ? `${ticketParam} has no D-Agent run yet.` : "No D-Agent run yet."} Runs started from Flow Runner or Ticket Execution show up here live.
+          </div>
         </div>
       ) : (
         <div className="te-wf" style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", position: "relative", zIndex: 1, background: COLORS.panelBgDark }}>
@@ -461,6 +468,11 @@ export default function WorkflowView() {
 
           <div className="te-wf-body" data-sheet={ui.sheet} style={{ flex: 1, minHeight: 0, display: "flex", position: "relative" }}>
             <div className="te-wf-canvas" style={{ flex: 1, minWidth: 0, position: "relative", overflow: "hidden" }}>
+              {ui.mode === "flow" ? (
+                <div className="te-wf-mascot" aria-hidden>
+                  <Mascot fluid pose={mascotPose} interactive />
+                </div>
+              ) : null}
               {ui.mode === "flow" ? (
                 <div style={{ position: "absolute", inset: 0 }}>
                   <WorkflowCanvas

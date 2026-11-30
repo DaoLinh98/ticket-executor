@@ -93,7 +93,7 @@ export default function ResolveReviewTab({ review, loading, fixReviewRunning, fi
               <h3 style={{ margin: "0 0 12px", fontFamily: "var(--te-font-display)", fontSize: FONT.sm, fontWeight: 700, letterSpacing: ".16em", color: COLORS.textDim }}>REVIEW COMMENTS</h3>
               <div style={{ display: "flex", flexDirection: "column", gap: "9px" }}>
                 {review.comments.map((c) => (
-                  <div key={c.id} style={{ ...card({ padding: "12px 14px", border: c.status === "open" ? "#4A2626" : COLORS.borderSubtle, background: c.status === "open" ? "rgba(255,107,107,.05)" : COLORS.panelBg }), opacity: c.status === "resolved" ? 0.6 : 1 }}>
+                  <div key={c.id} style={{ ...card({ padding: "12px 14px", border: c.status === "open" ? "var(--te-tint-danger-bd)" : COLORS.borderSubtle, background: c.status === "open" ? "rgba(255,107,107,.05)" : COLORS.panelBg }), opacity: c.status === "resolved" ? 0.6 : 1 }}>
                     <div style={{ display: "flex", alignItems: "baseline", gap: "9px", flexWrap: "wrap" }}>
                       <span style={{ fontSize: FONT.md, fontWeight: 700, color: COLORS.text }}>{c.author}</span>
                       {c.filePath && <span style={{ fontFamily: "var(--font-mono), monospace", fontSize: FONT.sm, color: COLORS.textMuted }}>{c.filePath}{c.line ? `:${c.line}` : ""}</span>}
@@ -112,7 +112,7 @@ export default function ResolveReviewTab({ review, loading, fixReviewRunning, fi
               <div style={{ fontFamily: "var(--te-font-display)", fontSize: FONT.lg, fontWeight: 700, color: "var(--te-text)" }}>
                 {review.unresolvedCount > 0 ? "Unresolved review comments" : "All review comments resolved"}
               </div>
-              <div style={{ fontSize: FONT.base, color: "#9A9FAD", marginTop: "2px" }}>
+              <div style={{ fontSize: FONT.base, color: "var(--te-text-muted)", marginTop: "2px" }}>
                 {review.unresolvedCount > 0 ? `${review.unresolvedCount} issue(s) to fix from the code review.` : "Nothing left to fix on this PR."}
               </div>
             </div>

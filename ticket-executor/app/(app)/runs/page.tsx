@@ -13,6 +13,7 @@ import { stateColor } from "../../ticket-executor/workflow/RunPicker";
 import { MONO } from "../../ticket-executor/workflow/parts";
 import SelectMenu from "../../SelectMenu";
 import PageHeading from "../PageHeading";
+import PageBanner from "../PageBanner";
 import NotificationCenter from "../NotificationCenter";
 import ProviderBadge from "../ProviderBadge";
 import PageToolbar from "../PageToolbar";
@@ -201,6 +202,7 @@ export default function RunHistoryPage() {
         <NotificationCenter />
         <ProviderBadge />
       </header>
+      <PageBanner title="Every run, remembered" text="Look back at what D-Agent did and how each one ended." pose="think" />
       <Suspense>
         <RunHistory />
       </Suspense>

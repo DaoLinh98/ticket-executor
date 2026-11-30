@@ -5,6 +5,7 @@ import { BoltsProvider } from "./BoltsContext";
 import RingAnimation from "./RingAnimation";
 import SettingsProvider from "./SettingsProvider";
 import QueryProvider from "./QueryProvider";
+import ThemeProvider, { THEME_INIT_SCRIPT } from "./ThemeProvider";
 import { MotionProvider } from "./Motion";
 import Tooltip from "./Tooltip";
 import { getOrCreateSetting } from "@/lib/settings";
@@ -72,7 +73,11 @@ export default async function RootLayout({
       className={`${barlowCondensed.variable} ${jetbrainsMono.variable}${settings.ringAnimation ? "" : " te-ring-static"}`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
+        <ThemeProvider>
         <QueryProvider>
           <SettingsProvider initial={settings}>
             <RingAnimation />
@@ -82,6 +87,7 @@ export default async function RootLayout({
             </MotionProvider>
           </SettingsProvider>
         </QueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

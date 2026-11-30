@@ -32,7 +32,7 @@ export default function PageHeading({ icon, title, kicker }: { icon: ReactNode; 
       </div>
       <div style={{ display: "flex", flexDirection: "column", lineHeight: 1, minWidth: 0 }}>
         <span className="te-page-title" style={{ ...logoText(FONT.xl), overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title}</span>
-        <span className="te-page-kicker" style={{ fontSize: "11px", letterSpacing: ".16em", fontWeight: 600, marginTop: "4px", whiteSpace: "nowrap", background: "linear-gradient(90deg,var(--te-faint) 0%,var(--te-faint) 30%,#FFD9BE 45%,var(--accent) 52%,var(--te-faint) 65%,var(--te-faint) 100%)", backgroundSize: "220% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "subtitleFlow 3.2s linear infinite" }}>
+        <span className="te-page-kicker" style={{ fontSize: "11px", letterSpacing: ".16em", fontWeight: 600, marginTop: "4px", whiteSpace: "nowrap", background: "linear-gradient(90deg,var(--te-faint) 0%,var(--te-faint) 30%,var(--te-sheen-text) 45%,var(--accent) 52%,var(--te-faint) 65%,var(--te-faint) 100%)", backgroundSize: "220% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "subtitleFlow 3.2s linear infinite" }}>
           {kicker}
         </span>
       </div>

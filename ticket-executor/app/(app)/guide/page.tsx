@@ -13,6 +13,7 @@ import { COLORS, FONT, SHAPE, card, clipCorner, ctaButtonStyle, fieldLabel, pill
 import type { PreflightResult } from "@/lib/preflight";
 import ProviderBadge from "../ProviderBadge";
 import PageHeading from "../PageHeading";
+import PageBanner from "../PageBanner";
 import NotificationCenter from "../NotificationCenter";
 import PageToolbar from "../PageToolbar";
 import { usePreflight } from "../../queries";
@@ -117,6 +118,7 @@ function GuidePageInner() {
         <ProviderBadge />
       </header>
 
+      <PageBanner title="Let's get you set up" text="Follow the path below and D-Agent will be ready to ship your first ticket." pose="wave" />
       <PageToolbar>
         <div style={{ flex: 1 }} />
         <Link

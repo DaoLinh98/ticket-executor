@@ -189,7 +189,7 @@ export function SkillInstallerSlot({ pack }: { pack?: "skills" | "agents" }) {
 
 export function Code({ children }: { children: ReactNode }) {
   return (
-    <code style={{ fontFamily: "var(--font-mono), monospace", fontSize: FONT.sm, color: COLORS.text, background: "rgba(255,255,255,.05)", padding: "1px 5px", borderRadius: "5px" }}>
+    <code style={{ fontFamily: "var(--font-mono), monospace", fontSize: FONT.sm, color: COLORS.text, background: "var(--te-wash)", padding: "1px 5px", borderRadius: "5px" }}>
       {children}
     </code>
   );

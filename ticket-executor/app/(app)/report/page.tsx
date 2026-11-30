@@ -27,6 +27,7 @@ import {
 } from "@/lib/ui";
 import ProviderBadge from "../ProviderBadge";
 import PageHeading from "../PageHeading";
+import PageBanner from "../PageBanner";
 import NotificationCenter from "../NotificationCenter";
 import { useNotifications } from "../NotificationsProvider";
 import PageToolbar from "../PageToolbar";
@@ -276,6 +277,7 @@ export default function ReportPage() {
         <ProviderBadge />
       </header>
 
+      <PageBanner title="Today's report" text="Here is what D-Agent did, so you can send it in one click." pose="idle" />
       <PageToolbar>
         <input
           type="date"

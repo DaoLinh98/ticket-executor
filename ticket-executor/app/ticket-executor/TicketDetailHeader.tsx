@@ -199,7 +199,7 @@ function CopyTicketLinkButton({ url }: { url: string }) {
         display: "inline-flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto",
         width: "32px", height: "32px", cursor: "pointer",
         color: copied ? COLORS.success : COLORS.indigo,
-        ...ringBorder({ fill: "#1A1E33", ring: COLORS.indigo, highlight: "#d9defa", duration: 3, cornerPx: 7 }),
+        ...ringBorder({ fill: "var(--te-raised-bg)", ring: COLORS.indigo, highlight: "#d9defa", duration: 3, cornerPx: 7 }),
       }}
     >
       {copied ? (
@@ -228,7 +228,7 @@ function OpenTicketButton({ url, onOpenTicketLink }: { url: string; onOpenTicket
     return () => document.removeEventListener("mousedown", onDoc);
   }, [menuOpen]);
 
-  const chip = ringBorder({ fill: "#1A1E33", ring: COLORS.indigo, highlight: "#d9defa", duration: 3 });
+  const chip = ringBorder({ fill: "var(--te-raised-bg)", ring: COLORS.indigo, highlight: "#d9defa", duration: 3 });
 
   return (
     <div ref={wrapRef} style={{ position: "relative", flex: "0 0 auto", display: "inline-flex" }}>

@@ -24,6 +24,7 @@ import {
   displayText,
 } from "@/lib/ui";
 import PageHeader from "../PageHeader";
+import PageBanner from "../PageBanner";
 import PageToolbar from "../PageToolbar";
 import { SPRINT_KEY, fetchSprint, fetchTicketSearch, ticketSearchKey, useProjects } from "../../queries";
 import { useLiveInvalidate } from "../../useLive";
@@ -745,6 +746,7 @@ export default function MySprintPage() {
     <div style={{ position: "relative", height: "var(--te-app-h)", overflow: "hidden", display: "flex", flexDirection: "column", color: COLORS.text, ["--accent" as string]: COLORS.accent }}>
       <PageHeader title="Flow Runner" kicker="D-AGENT · AUTOMATION" icon={<><path d="M8 2v4M16 2v4M3 10h18" /><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></>} />
 
+      <PageBanner title="Flow Runner is on it" text="D-Agent plans your sprint and works the queue — step in only when it asks." pose="fly" />
       <PageToolbar>
         <span style={fieldLabel()}>SPRINT CALENDAR</span>
         <div style={{ minWidth: "clamp(150px, 44vw, 220px)" }}>

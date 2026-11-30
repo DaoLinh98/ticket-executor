@@ -168,7 +168,7 @@ export default function SelectMenu({
                   borderRadius: "7px",
                   border: "none",
                   cursor: "pointer",
-                  background: isSel ? "rgba(251,114,80,.12)" : "transparent",
+                  background: isSel ? "var(--te-accent-wash)" : "transparent",
                   color: isSel ? "var(--accent)" : "var(--te-text-soft)",
                   fontFamily: variant === "field" ? "var(--font-mono), monospace" : undefined,
                   fontSize: variant === "field" ? "12.5px" : "12.5px",

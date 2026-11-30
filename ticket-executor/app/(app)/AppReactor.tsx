@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Reactor from "../Reactor";
 import { COLORS, resolveColor } from "@/lib/ui";
 import { useAppSettings } from "../SettingsProvider";
+import { useTheme } from "../ThemeProvider";
 
 // Single app-wide reactor backdrop, mounted once in the shared layout so the
 // animation persists across page navigations (and only one instance ever owns
@@ -20,6 +21,7 @@ import { useAppSettings } from "../SettingsProvider";
 export default function AppReactor() {
   const pathname = usePathname();
   const { settings } = useAppSettings();
+  const { theme } = useTheme();
   // three.js needs a real colour, not the `var(--te-accent)` every other
   // consumer takes. Held in state rather than read during render because the
   // computed value only exists in the browser, and because the theme can change
@@ -35,7 +37,9 @@ export default function AppReactor() {
 
   // `accent` is the only thing still resolved in the browser: the setting
   // arrives with the server render, so a backdrop turned off never flashes in.
-  if (!settings.animatedBackground || !accent) return null;
+  // The backdrop is a night-sky scene (white stars on the dark app-bg); it has no
+  // light variant, so the light theme paints the plain surface instead.
+  if (!settings.animatedBackground || !accent || theme === "light") return null;
   // Keyed on the colour: the accent is baked into geometry, textures and shader
   // uniforms all over the scene, so a theme change rebuilds it rather than
   // leaving it half-repainted.

@@ -15,8 +15,10 @@ import { PROVIDERS, providerMeta, connectionLabel, DEFAULT_PROVIDER, type Provid
 import { COLORS, FONT, MOTION, card, chipShape, clipCorner, ctaButtonStyle, fieldInput, fieldLabel, pill, ringBorder, tabStyle, tintedCard } from "@/lib/ui";
 import type { ConnTest, SettingsView } from "../../ticket-executor/types";
 import { useBoltsContext } from "../../BoltsContext";
+import { useTheme } from "../../ThemeProvider";
 import ProviderBadge from "../ProviderBadge";
 import PageHeading from "../PageHeading";
+import PageBanner from "../PageBanner";
 import NotificationCenter from "../NotificationCenter";
 import { CONNECTION_CHANGED_EVENT } from "../../connectionEvents";
 import PushNotifications from "./PushNotifications";
@@ -90,6 +92,7 @@ type ConnectionEditor = { id: string; label: string; org: string; pat: string; h
 
 export default function SettingsPage() {
   const { fireBoltFromEvent } = useBoltsContext();
+  const { theme, toggle: toggleTheme } = useTheme();
   const [tab, setTab] = useState<SettingsTabId>("connection");
   // `?tab=claude` — where the bell sends a Claude credential that needs replacing.
   useEffect(() => {
@@ -414,7 +417,7 @@ export default function SettingsPage() {
               Cancel
             </button>
             {connTest.status !== "idle" && connTest.status !== "testing" && (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: FONT.sm, fontWeight: 600, color: connTest.status === "ok" ? "var(--te-btn-success-text)" : "#FF8F8F", lineHeight: 1.4 }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: FONT.sm, fontWeight: 600, color: connTest.status === "ok" ? "var(--te-btn-success-text)" : "var(--te-danger-text)", lineHeight: 1.4 }}>
                 <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: connTest.status === "ok" ? COLORS.success : COLORS.danger, boxShadow: "0 0 8px " + (connTest.status === "ok" ? COLORS.success : COLORS.danger), flex: "0 0 auto" }} />
                 {connTest.message}
               </span>
@@ -495,6 +498,13 @@ export default function SettingsPage() {
   const appearancePane = (
     <div style={pane}>
       <ToggleRow
+        label="Light mode"
+        on={theme === "light"}
+        onToggle={(e) => { fireBoltFromEvent(e); toggleTheme(); }}
+        desc="On: light theme. Off: dark theme. Saved on this device and applied immediately — no need to press Save. The animated background is dark-theme only."
+      />
+      <div style={divider} />
+      <ToggleRow
         label="Animated background"
         on={settings.animatedBackground}
         onToggle={(e) => { fireBoltFromEvent(e); setSettings((s) => ({ ...s, animatedBackground: !s.animatedBackground })); }}
@@ -534,6 +544,7 @@ export default function SettingsPage() {
         <NotificationCenter />
         <ProviderBadge provider={pm.id} />
       </header>
+      <PageBanner title="Tune D-Agent" text="Connect your tools and set how much it may do on its own." pose="tool" />
 
       <main className="te-scroll te-main" style={{ position: "relative", zIndex: 1, flex: 1, overflowY: "auto", padding: "22px 28px 28px", background: "var(--te-page-veil)" }}>
         {loading ? (
@@ -557,7 +568,7 @@ export default function SettingsPage() {
               <Reveal key="r">
               <div style={{ display: "flex", gap: "9px", alignItems: "flex-start", ...tintedCard("danger", { padding: "11px 13px", radius: "10px" }) }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2" style={{ stroke: COLORS.danger, flex: "0 0 auto", marginTop: "1px" }}><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>
-                <span style={{ fontSize: FONT.base, color: "#FF8F8F", lineHeight: 1.5 }}>{error}</span>
+                <span style={{ fontSize: FONT.base, color: "var(--te-danger-text)", lineHeight: 1.5 }}>{error}</span>
               </div>
               </Reveal>
             )}

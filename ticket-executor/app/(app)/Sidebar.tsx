@@ -7,7 +7,9 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { COLORS, FONT, MOTION, clipCorner, logoText, ringBorder } from "@/lib/ui";
 import { useBoltsContext } from "../BoltsContext";
+import { useTheme } from "../ThemeProvider";
 import ProviderTag from "./ProviderTag";
+import { DTile } from "../Mascot";
 import { useIsMobile, useMobileNav } from "./MobileNav";
 
 // `desktopOnly` items are gated by `DesktopOnly` as well; the rail only stops
@@ -113,6 +115,7 @@ function collapseFade(collapsed: boolean, maxWidth: number, vertical = false): C
 export default function Sidebar({ authEnabled = true }: { authEnabled?: boolean }) {
   const pathname = usePathname();
   const { fireBoltFromEvent } = useBoltsContext();
+  const { theme, toggle: toggleTheme } = useTheme();
   // Below the breakpoint the rail is an off-canvas drawer (globals.css), opened
   // from the floating toggle or an edge swipe.
   const isMobile = useIsMobile();
@@ -170,7 +173,7 @@ export default function Sidebar({ authEnabled = true }: { authEnabled?: boolean 
         flexDirection: "column",
         gap: "6px",
         padding: "20px 14px",
-        borderRight: "1px solid rgba(255,255,255,.06)",
+        borderRight: "1px solid var(--te-hairline)",
         background: "var(--te-sidebar-bg)",
         backdropFilter: "blur(14px)",
         WebkitBackdropFilter: "blur(14px)",
@@ -179,13 +182,11 @@ export default function Sidebar({ authEnabled = true }: { authEnabled?: boolean 
     >
       {/* Brand */}
       <div style={{ display: "flex", alignItems: "center", gap: "11px", padding: "2px 6px 18px" }}>
-        <div style={{ flex: "0 0 auto", width: "34px", height: "34px", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 22px -8px var(--accent)", ...ringBorder({ fill: "var(--accent)", variant: "filled", duration: 3.4 }) }}>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M8 5l8 7-8 7" stroke="#0B0C10" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </div>
+        <DTile size={46} />
         {(
           <div style={{ display: "flex", flexDirection: "column", lineHeight: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", ...collapseFade(railCollapsed, 190) }}>
             <span style={logoText(FONT.xl)}>D-Agent</span>
-            <span style={{ fontSize: "11px", letterSpacing: ".16em", fontWeight: 600, marginTop: "4px", background: "linear-gradient(90deg,var(--te-faint) 0%,var(--te-faint) 30%,#FFD9BE 45%,var(--accent) 52%,var(--te-faint) 65%,var(--te-faint) 100%)", backgroundSize: "220% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "subtitleFlow 3.2s linear infinite" }}>SHIP TICKETS FASTER</span>
+            <span style={{ fontSize: "11px", letterSpacing: ".16em", fontWeight: 600, marginTop: "4px", background: "linear-gradient(90deg,var(--te-faint) 0%,var(--te-faint) 30%,var(--te-sheen-text) 45%,var(--accent) 52%,var(--te-faint) 65%,var(--te-faint) 100%)", backgroundSize: "220% 100%", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", animation: "subtitleFlow 3.2s linear infinite" }}>SHIP TICKETS FASTER</span>
           </div>
         )}
       </div>
@@ -253,7 +254,7 @@ export default function Sidebar({ authEnabled = true }: { authEnabled?: boolean 
               onClick={(e) => fireBoltFromEvent(e)}
               title={railCollapsed ? item.label : undefined}
               style={style}
-              onMouseEnter={(e) => { if (!active) (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,.04)"; }}
+              onMouseEnter={(e) => { if (!active) (e.currentTarget as HTMLElement).style.background = "var(--te-wash)"; }}
               onMouseLeave={(e) => { if (!active) (e.currentTarget as HTMLElement).style.background = "transparent"; }}
             >
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "0 0 auto" }}>
@@ -270,6 +271,38 @@ export default function Sidebar({ authEnabled = true }: { authEnabled?: boolean 
       <div style={{ padding: "0 6px 12px", overflow: "hidden", ...collapseFade(railCollapsed, 190, true) }}>
         <ProviderTag />
       </div>
+
+      {/* Theme */}
+      <button
+        onClick={(e) => { fireBoltFromEvent(e); toggleTheme(); }}
+        title={railCollapsed ? (theme === "light" ? "Dark mode" : "Light mode") : undefined}
+        aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "flex-start",
+          gap: "11px",
+          height: "40px",
+          padding: railCollapsed ? "0 0 0 11px" : "0 13px",
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          fontSize: FONT.base,
+          fontWeight: 600,
+          color: COLORS.textDim,
+          cursor: "pointer",
+          border: "1.5px solid var(--te-btn-outline-border)",
+          background: "transparent",
+          clipPath: clipCorner(8),
+          transition: "color .15s, border-color .15s, padding .38s var(--te-ease-expo)",
+        }}
+      >
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "0 0 auto" }}>
+          {theme === "light"
+            ? <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+            : <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>}
+        </svg>
+        <span style={collapseFade(railCollapsed, 160)}>{theme === "light" ? "Dark mode" : "Light mode"}</span>
+      </button>
 
       {/* Logout */}
       {authEnabled && <button

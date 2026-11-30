@@ -79,7 +79,7 @@ export default function AskTab({
 
   const statusStyle: CSSProperties = {
     letterSpacing: ".1em", textTransform: "uppercase",
-    ...pill({ color: statusColor, background: "rgba(255,255,255,.04)", border: statusColor + "55", size: "xs", weight: 700 }),
+    ...pill({ color: statusColor, background: "var(--te-wash)", border: statusColor + "55", size: "xs", weight: 700 }),
     padding: "2px 9px",
   };
 
@@ -152,7 +152,7 @@ export default function AskTab({
         <Reveal key="r">
         <div style={{ display: "flex", gap: "13px", alignItems: "flex-start", ...tintedCard("danger") }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" strokeWidth="2" style={{ flex: "0 0 auto", marginTop: "1px" }}><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>
-          <div style={{ fontSize: FONT.base, color: "#C7A8A8", lineHeight: 1.55 }}>{error}</div>
+          <div style={{ fontSize: FONT.base, color: "var(--te-danger-text)", lineHeight: 1.55 }}>{error}</div>
         </div>
         </Reveal>
       )}

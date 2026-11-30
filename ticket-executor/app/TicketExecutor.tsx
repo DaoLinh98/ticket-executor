@@ -1617,7 +1617,7 @@ export default function TicketExecutor() {
               display: "flex", alignItems: "center", justifyContent: "center",
               width: "18px", height: "56px", padding: 0, cursor: "pointer",
               color: "var(--te-text-soft, currentColor)", background: "var(--te-sidebar-bg)",
-              border: "1px solid rgba(255,255,255,.08)", borderLeft: "none", borderRadius: "0 8px 8px 0",
+              border: "1px solid var(--te-border)", borderLeft: "none", borderRadius: "0 8px 8px 0",
             }}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">

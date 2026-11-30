@@ -127,8 +127,8 @@ export default function DiffView({ diff }: { diff: string }) {
               padding: "1px 20px",
               whiteSpace: "pre-wrap",
               wordBreak: "break-word",
-              color: isAdd ? "var(--te-btn-success-text)" : isDel ? "#FF8F8F" : isHunk ? "var(--te-indigo)" : isMeta ? "var(--te-faint)" : "var(--te-text-soft)",
-              background: isAdd ? "rgba(53,214,164,.08)" : isDel ? "rgba(255,107,107,.08)" : "transparent",
+              color: isAdd ? "var(--te-btn-success-text)" : isDel ? "var(--te-danger-text)" : isHunk ? "var(--te-indigo)" : isMeta ? "var(--te-faint)" : "var(--te-text-soft)",
+              background: isAdd ? "var(--te-tint-success-bg)" : isDel ? "var(--te-tint-danger-bg)" : "transparent",
             }}
           >
             {row.segments ? (

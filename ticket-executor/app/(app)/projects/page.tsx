@@ -8,6 +8,7 @@ import { COLORS, FONT, MOTION, displayText, ringBorder, tintedCard } from "@/lib
 import { useBoltsContext } from "../../BoltsContext";
 import ProviderBadge from "../ProviderBadge";
 import PageHeading from "../PageHeading";
+import PageBanner from "../PageBanner";
 import NotificationCenter from "../NotificationCenter";
 import { useProjects } from "../../queries";
 
@@ -36,6 +37,7 @@ export default function ProjectsPage() {
         <ProviderBadge />
       </header>
 
+      <PageBanner title="Pick a project" text="Choose where D-Agent should work — it will take the tickets from there." pose="thumbs" />
       <main className="te-scroll te-main" style={{ position: "relative", zIndex: 1, flex: 1, overflowY: "auto", padding: "28px", background: "var(--te-page-veil)" }}>
         {loading ? (
           <div style={{ display: "flex", justifyContent: "center", paddingTop: "80px" }}><LoadingRing size={120} /></div>

@@ -240,7 +240,7 @@ export default function OverviewTab({
                     style={{
                       display: "flex", alignItems: "center", gap: "9px", width: "100%", minHeight: "40px",
                       padding: "6px 9px", borderRadius: "7px", border: "none", cursor: "pointer", textAlign: "left",
-                      background: i === activePerson ? "rgba(251,114,80,.12)" : "transparent",
+                      background: i === activePerson ? "var(--te-accent-wash)" : "transparent",
                     }}
                   >
                     <span style={{ ...avatar(p.name), flex: "0 0 auto", width: "24px", height: "24px", fontSize: FONT.xs }}>{initials(p.name)}</span>
@@ -396,7 +396,7 @@ export default function OverviewTab({
       <div style={{ display: "flex", alignItems: "center", gap: "16px", ...tintedCard("accent", { padding: "20px 22px", radius: "14px" }) }}>
         <div style={{ flex: 1 }}>
           <div style={{ fontFamily: "var(--te-font-display)", fontSize: FONT.lg, fontWeight: 700, color: "var(--te-text)", marginBottom: "3px" }}>{ctaTitle}</div>
-          <div style={{ fontSize: FONT.base, color: "#9A9FAD" }}>{ctaSub}</div>
+          <div style={{ fontSize: FONT.base, color: "var(--te-text-muted)" }}>{ctaSub}</div>
         </div>
         <div ref={ctaRef} style={{ position: "relative", flex: "0 0 auto", display: "inline-flex", alignItems: "center", gap: "8px" }}>
           {action.cancelAction && (
