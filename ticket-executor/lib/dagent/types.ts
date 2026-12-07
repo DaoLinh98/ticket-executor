@@ -59,6 +59,8 @@ export type Ctx = {
   visits: Record<string, number>;
   /** The work item as the harness read it for the judging role's brief — per turn, never persisted. */
   workItem?: WorkItem;
+  /** The developer's answer to readiness's questions, typed on /workflow when resuming — per turn, never persisted. */
+  answer?: string;
   /** Where the run was going when the harness sent it through `recap` first — the edge `recap` then returns. */
   outcome?: { to: Target; reason: string };
 };

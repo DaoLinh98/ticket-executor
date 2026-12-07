@@ -232,11 +232,15 @@ function previousCheck(c: Ctx): string {
   if (!p || p.ready !== false) return "";
   const asked = strings(p.questions);
   const missing = strings(p.missing);
+  const where = c.answer
+    ? "The developer answered the questions below on the run's page, just now (under \"Developer's answer\"): take it as the PO's answer. " +
+      "Comments on the work item after the check may add to it."
+    : "The questions may have been posted as a comment on the work item; the comments after it are the answers. Read those first.";
   return section("Previous readiness check", [
-    `An earlier check${typeof p.checkedAt === "string" ? ` (${p.checkedAt})` : ""} found the ticket not ready and the run waited for the PO. ` +
-      "The questions were posted as a comment on the work item; the comments after it are the answers. Read those first.",
+    `An earlier check${typeof p.checkedAt === "string" ? ` (${p.checkedAt})` : ""} found the ticket not ready and the run waited for the PO. ${where}`,
     ...(asked.length ? ["Asked:", ...asked.map((q, i) => `${i + 1}. ${q}`)] : []),
     ...(missing.length ? ["Was missing:", ...missing.map((m) => `- ${m}`)] : []),
+    ...(c.answer ? ["Developer's answer:", c.answer] : []),
     "Never ask again what a reply answered. Ask again only what is still unanswered and still blocks the work; settle the rest by assumption (in `ambiguities`).",
   ]);
 }

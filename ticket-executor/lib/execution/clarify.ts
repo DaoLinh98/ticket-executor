@@ -42,7 +42,8 @@ export async function clarificationsWaiting(planId: string): Promise<Clarificati
   const ids = runs.map((r) => r.id);
   const [steps, events] = await Promise.all([
     prisma.dagentStep.findMany({
-      where: { runId: { in: ids }, nodeId: "readiness", status: "succeeded" },
+      // A not-ready verdict ends its step `refused` (`engine.ts` stepStatus), so both statuses carry questions.
+      where: { runId: { in: ids }, nodeId: "readiness", status: { in: ["succeeded", "refused"] } },
       orderBy: { startedAt: "asc" },
       select: { runId: true, output: true },
     }),

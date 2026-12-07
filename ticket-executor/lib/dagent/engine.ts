@@ -97,6 +97,7 @@ async function execAgent(live: Live, node: AgentNode): Promise<NodeResult> {
   if (node.id === "readiness") live.ctx.workItem = await readWorkItem(live);
   const prompt = node.prompt(live.ctx);
   live.ctx.workItem = undefined;
+  live.ctx.answer = undefined;
   // The brief is the only context a fresh turn gets — kept per step so /workflow shows what each agent was told.
   await saveArtifact(live.id, `${BRIEF_PREFIX}${live.stepId}`, prompt).catch(() => null);
   const pick = turnFor(node.id, live.ctx.visits, live);
@@ -583,7 +584,8 @@ export async function cancelRun(id: string): Promise<boolean> {
 // `accept` only settles a run parked on needs-review before such runs began ending on it.
 export type ResumeAction = "recheck-readiness" | "accept";
 
-export async function resumeRun(id: string, action: ResumeAction): Promise<{ ok: boolean; error?: string }> {
+/** `answer`: the developer's reply to readiness's questions, typed on /workflow — goes into the recheck's brief only. */
+export async function resumeRun(id: string, action: ResumeAction, answer = ""): Promise<{ ok: boolean; error?: string }> {
   if (LIVE.has(id)) return { ok: false, error: "The run is already being driven." };
   const row = await prisma.dagentRun.findUnique({ where: { id }, select: { state: true, waitReason: true, currentNodeId: true } });
   if (row?.state !== "waiting") return { ok: false, error: "The run is not parked." };
@@ -596,6 +598,7 @@ export async function resumeRun(id: string, action: ResumeAction): Promise<{ ok:
     return { ok: true };
   }
   if (action === "recheck-readiness" && row.waitReason === "needs-input") {
+    if (answer.trim()) live.ctx.answer = answer.trim();
     LIVE.set(id, live);
     void drive(live, "readiness");
     return { ok: true };

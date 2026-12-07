@@ -660,6 +660,10 @@ test("the readiness brief carries the work item the harness read, and a recheck 
   assert.match(readinessPrompt(ctx()), /through the provider's MCP server/);
   const recheck = readinessPrompt({ ...ctx({ readiness: { ready: false, questions: ["Which date format?"], missing: [], checkedAt: "2026-11-04T10:00:00Z" } }), workItem });
   assert.match(recheck, /## Previous readiness check\n[\s\S]*1\. Which date format\?[\s\S]*Never ask again/);
+  assert.doesNotMatch(recheck, /Developer's answer/);
+  // Answered on /workflow: the answer rides in the recheck's brief, taken as the PO's.
+  const answered = readinessPrompt({ ...ctx({ readiness: { ready: false, questions: ["Which date format?"], missing: [] } }), workItem, answer: "1. ISO 8601" });
+  assert.match(answered, /take it as the PO's answer[\s\S]*Developer's answer:\n1\. ISO 8601/);
 });
 
 const ALL_BRIEFS = { readinessPrompt, planPrompt, implementPrompt, evaluatePrompt, fixPrompt, reflectPrompt, publishPrompt, qaTriagePrompt, qaImplementPrompt, reviewTriagePrompt, reviewImplementPrompt, respondPrompt };

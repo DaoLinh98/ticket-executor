@@ -27,6 +27,7 @@ import type { FlowNodeDef, GateResult, LifecycleStage } from "@/lib/workflow/typ
 import type { RunListItem, RunView } from "@/lib/dagent/view";
 import PageHeader from "../../(app)/PageHeader";
 import ConfirmDialog from "../../(app)/my-sprint/ConfirmDialog";
+import AnswerDialog from "./AnswerDialog";
 import PageToolbar from "../../(app)/PageToolbar";
 import { useResolvedIsMobile } from "../../(app)/MobileNav";
 import { useToast } from "../../(app)/ToastProvider";
@@ -131,6 +132,7 @@ export default function WorkflowView() {
   // A ticket picked from the run dropdown overrides the one in the URL.
   const [pickedTicket, setPickedTicket] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [answering, setAnswering] = useState(false);
   const now = useNow(true);
 
   const patch = useCallback((p: Partial<Ui>) => setUi((u) => ({ ...u, ...p })), []);
@@ -392,9 +394,14 @@ export default function WorkflowView() {
       {waiting ? (
         <PageToolbar>
           {waiting === "needs-input" ? (
-            <button type="button" className="te-action-btn" disabled={actM.isPending} onClick={() => actM.mutate({ url: `/api/dagent/runs/${runId}/resume`, body: { action: "recheck-readiness" } })} style={ctaButtonStyle("ghost")}>
-              Re-check readiness
-            </button>
+            <>
+              <button type="button" className="te-action-btn" disabled={actM.isPending} onClick={() => setAnswering(true)} style={ctaButtonStyle("primary")}>
+                Answer & continue
+              </button>
+              <button type="button" className="te-action-btn" disabled={actM.isPending} onClick={() => actM.mutate({ url: `/api/dagent/runs/${runId}/resume`, body: { action: "recheck-readiness" } })} style={ctaButtonStyle("ghost")}>
+                Re-check readiness
+              </button>
+            </>
           ) : null}
           {waiting === "needs-review" ? (
             <button type="button" className="te-action-btn" disabled={actM.isPending} onClick={() => actM.mutate({ url: `/api/dagent/runs/${runId}/resume`, body: { action: "accept" } })} style={ctaButtonStyle("ghost")}>
@@ -558,6 +565,18 @@ export default function WorkflowView() {
         </div>
       )}
       <AnimatePresence>
+      {answering && waiting === "needs-input" ? (
+        <AnswerDialog
+          key="answer"
+          ticketId={ticket.id}
+          questions={draftedQuestions()}
+          busy={actM.isPending}
+          onSubmit={(answer) =>
+            actM.mutate({ url: `/api/dagent/runs/${runId}/resume`, body: { action: "recheck-readiness", answer } }, { onSuccess: () => setAnswering(false) })
+          }
+          onCancel={() => setAnswering(false)}
+        />
+      ) : null}
       {confirmCancel ? (
         <ConfirmDialog key="cancel" title={`Cancel the run for #${ticket.id}?`} confirmLabel="Cancel run" busy={actM.isPending} onConfirm={onCancel} onCancel={() => setConfirmCancel(false)}>
           <span>{ticket.title}</span>
