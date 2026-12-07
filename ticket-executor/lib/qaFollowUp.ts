@@ -167,7 +167,7 @@ export function recommend(findings: Finding[]): Recommendation {
 
 // ---- keeping it moving ----
 
-/** How long a case may wait on the developer before the bell asks again. */
+/** One SLA period: how long a case waits before the bell summary says "waiting over Nh". */
 export const SLA_MS = 4 * 60 * 60_000;
 
 /** Waiting on the developer — the states the bell reports. */
@@ -175,8 +175,7 @@ export function awaitsDeveloper(c: { status: string }, auto: boolean): boolean {
   return c.status === "ready" || c.status === "failed" || c.status === "fixed" || (c.status === "pending" && !auto);
 }
 
-/** Whole SLA periods the case has waited — 0 while inside the first one. Part of the bell's fingerprint, so
- *  every further period re-raises the notification once. */
+/** Whole SLA periods the case has waited — 0 while inside the first one. Shown in the bell's summary only. */
 export function overduePeriods(since: Date, now: Date): number {
   return Math.max(0, Math.floor((now.getTime() - since.getTime()) / SLA_MS));
 }

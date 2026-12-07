@@ -489,7 +489,7 @@ export type LifecycleSource = {
   pendingSince: string;
   /** `qa-reply-ready` only: what the QA follow-up case waits on the developer for (`lib/qaFollowUp.ts`). */
   waiting?: "pending" | "failed" | "fixed" | "fix" | "decide" | "reply" | "none";
-  /** `qa-reply-ready` only: whole SLA periods it has waited — each one makes the notification unread again. */
+  /** `qa-reply-ready` only: whole SLA periods it has waited — shown in the summary only; not in the fingerprint, so waiting longer does not re-raise it. */
   overdue?: number;
 };
 
@@ -507,7 +507,7 @@ const QA_CASE_SUMMARY: Record<NonNullable<LifecycleSource["waiting"]>, (id: stri
 
 export function fromLifecycle(rows: LifecycleSource[]): AppNotification[] {
   return rows.flatMap((r): AppNotification[] => {
-    const fingerprint = `${r.pendingAction}::${r.pendingSince}` + (r.waiting ? `::${r.waiting}::${r.overdue ?? 0}` : "");
+    const fingerprint = `${r.pendingAction}::${r.pendingSince}` + (r.waiting ? `::${r.waiting}` : "");
     if (r.pendingAction === "move-to-qa") {
       return [{
         kind: "ticket.ready-for-qa",

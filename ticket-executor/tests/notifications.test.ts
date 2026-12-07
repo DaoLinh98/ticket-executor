@@ -562,7 +562,7 @@ test("a drafted reply to QC is one actionable notification pointing at Flow Runn
   assert.equal(n.href, "/my-sprint");
 });
 
-test("a QA follow-up case says what it waits for, and is unread again once it waits another SLA period", () => {
+test("a QA follow-up case says what it waits for, and waiting longer does not make it unread again", () => {
   const base = { ticketId: "206", pendingAction: "qa-reply-ready", pendingSince: "2026-09-30T02:00:00Z" };
   const [fix] = fromLifecycle([{ ...base, waiting: "fix", overdue: 0 }]);
   assert.match(fix.summary, /real defect on #206/);
@@ -570,5 +570,5 @@ test("a QA follow-up case says what it waits for, and is unread again once it wa
   const [late] = fromLifecycle([{ ...base, waiting: "fix", overdue: 2 }]);
   assert.match(late.summary, /waiting over 8h/);
   assert.equal(notificationKey(fix), notificationKey(late));
-  assert.notEqual(fix.fingerprint, late.fingerprint);
+  assert.equal(fix.fingerprint, late.fingerprint);
 });

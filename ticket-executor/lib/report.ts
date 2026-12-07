@@ -82,6 +82,7 @@ export const REPORT_TASKS = [
   { id: "sprintPlanning", label: "Sprint planning" },
   { id: "fixBugs", label: "Fix bugs (if any)" },
   { id: "focusQa", label: "Focus on QA tickets" },
+  { id: "investigation", label: "Investigation & proposed solutions" },
 ] as const;
 
 export type ReportTaskId = (typeof REPORT_TASKS)[number]["id"];
