@@ -5,7 +5,7 @@
 // a release day at read time, because a plan that silently re-dates itself when
 // the sprint's data shifts is a plan nobody can be held to.
 
-import { prisma } from "../prisma";
+import { prisma, requireUserId } from "../prisma";
 import { CLAUDE_EFFORTS } from "../claudeOptions";
 import type { DevIdentity } from "../identity";
 import { claimSprint, type ClaimedTicket, type Remembered } from "../sprintClaim";
@@ -95,10 +95,8 @@ export async function claimedSprint(
 }
 
 export async function findPlan(key: PlanKey) {
-  return prisma.sprintPlan.findUnique({
-    where: {
-      provider_org_project_sprint_identityEmail: key,
-    },
+  return prisma.sprintPlan.findFirst({
+    where: key,
     include: { items: { orderBy: { implementOrder: "asc" } } },
   });
 }
@@ -124,7 +122,7 @@ export async function savePlan(
   opts: { reviewers?: string[]; includeWider?: boolean } = {}
 ) {
   const plan = await prisma.sprintPlan.upsert({
-    where: { provider_org_project_sprint_identityEmail: key },
+    where: { userId_provider_org_project_sprint_identityEmail: { userId: await requireUserId(), ...key } },
     create: {
       ...key,
       startDate: window.startDate,

@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma, requireUserId } from "@/lib/prisma";
 import { cached, DB_CACHE_PREFIX, invalidatePrefix } from "@/lib/redis";
 
 /**
@@ -13,20 +13,20 @@ import { cached, DB_CACHE_PREFIX, invalidatePrefix } from "@/lib/redis";
  * Postgres, and they now also share one Redis — so an invalidation from either
  * is seen by both, which an in-process memo could never have managed.
  */
-const SETTING_KEY = `${DB_CACHE_PREFIX}setting`;
+const SETTING_PREFIX = `${DB_CACHE_PREFIX}setting:`;
 const SETTING_TTL = 60;
 
 type Setting = Awaited<ReturnType<typeof read>>;
 
 async function read() {
-  const existing = await prisma.setting.findUnique({ where: { id: "default" } });
+  const existing = await prisma.setting.findFirst();
   if (existing) return existing;
-  return prisma.setting.create({ data: { id: "default" } });
+  return prisma.setting.create({ data: {} });
 }
 
 /** The settings row, created on first read. */
 export async function getOrCreateSetting(): Promise<Setting> {
-  const row = await cached(SETTING_KEY, SETTING_TTL, read);
+  const row = await cached(`${SETTING_PREFIX}${await requireUserId()}`, SETTING_TTL, read);
   // JSON has no date type, so a cached row hands `updatedAt` back as a string.
   // Revived here rather than at the call sites: the declared type says Date and
   // a consumer is entitled to believe it.
@@ -35,5 +35,5 @@ export async function getOrCreateSetting(): Promise<Setting> {
 
 /** Drop the cached row. Called by the one route that writes it. */
 export async function invalidateSetting(): Promise<void> {
-  await invalidatePrefix(SETTING_KEY);
+  await invalidatePrefix(`${SETTING_PREFIX}${await requireUserId()}`);
 }

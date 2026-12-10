@@ -6,7 +6,7 @@ import { promisify } from "util";
 import { discoverCompanionRepos } from "../preflight";
 import { loadLinkedPullRequest, loadPullRequestBranch, normalizeProvider } from "../tickets";
 import { PLAN_FILE } from "./prompts";
-import { acRows, basesOf, deliveryOf, diffViolations, HARD_RULES, isPlanned, isScratch, LOCAL_INSTRUCTIONS, planIssues, plannedFiles, scopeOf, violationRefusals, type AddedLine, type ChangedFile } from "./rules";
+import { acRows, basesOf, deliveryOf, diffViolations, HARD_RULES, isPlanned, isScratch, LOCAL_INSTRUCTIONS, planIssues, plannedFiles, scopeOf, strayEdits, violationRefusals, type AddedLine, type ChangedFile } from "./rules";
 import { ZERO_USAGE, type Ctx, type LogEntry, type NodeResult, type Refusal, type Repo } from "./types";
 
 /** `fresh`: a retry that starts over before any commit (from `plan`) — it starts from today's base, not the old one. */
@@ -545,10 +545,21 @@ export async function prePublish(c: Ctx): Promise<NodeResult> {
   const rows = Array.isArray(c.channels.diffGuard?.changed) ? (c.channels.diffGuard.changed as { repo: string; branch: string }[]) : [];
   const heads = (c.channels.diffGuard?.heads ?? {}) as Record<string, string>;
   const issues: string[] = [];
+  const restored: string[] = [];
+  const planned = plannedFiles(c);
   let baseMoved = false;
   for (const r of reposOf(c)) {
     const row = rows.find((x) => x.repo === r.name);
     if (!row) continue;
+    const committed = r.base ? [...changedFiles(r.cwd, r.base), ...(await committedFiles(r.cwd, r.base))] : [];
+    const stray = strayEdits(git(r.cwd, ["status", "--porcelain=v2"]).out, r.name, planned, committed);
+    if (stray.length) {
+      const back = git(r.cwd, ["restore", "--source=HEAD", "--staged", "--worktree", "--", ...stray]);
+      if (back.ok) {
+        restored.push(...stray.map((p) => `${r.name}/${p}`));
+        L.warn(`${r.name}: restored ${stray.length} uncommitted edit(s) outside the plan and the branch's commits (a build's side effect, never reviewed, not pushed): ${stray.join(", ")}`);
+      } else L.warn(`${r.name}: could not restore ${stray.join(", ")}: ${back.err}`);
+    }
     const dirty = lines(git(r.cwd, ["status", "--porcelain"]).out)
       .map((l) => l.replace(/^\S+\s+/, ""))
       .filter((p) => !isScratch(p));
@@ -567,7 +578,7 @@ export async function prePublish(c: Ctx): Promise<NodeResult> {
   if (!rows.length) issues.push("nothing to publish — no repository has a committed change against its base");
   issues.forEach((i) => L.warn(i));
   if (!issues.length) L.info("branches clean, verified HEADs unchanged, base unchanged");
-  return result({ passed: !issues.length, issues, baseMoved }, L.log);
+  return result({ passed: !issues.length, issues, baseMoved, restored }, L.log);
 }
 
 type Pr = { repo: string; branch: string; pushed: boolean; prUrl: string; isDraft: boolean; linked: boolean };

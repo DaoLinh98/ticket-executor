@@ -374,6 +374,14 @@ export default function MySprintPage() {
       await load();
     });
 
+  const runNow = (plannedId: string) =>
+    act("run-" + plannedId, async () => {
+      const d = await post("/api/my-sprint/plan", { run: plannedId }, "PUT");
+      if (d.plan) setStored(d.plan);
+      if (d.outcome && !d.outcome.ok) setError(d.outcome.error || "This ticket could not be started.");
+      else setMessage("Run started — watch it on the workflow page.");
+    });
+
   const retryNow = (plannedId: string) =>
     act("retry-" + plannedId, async () => {
       const d = await post("/api/my-sprint/plan", { retry: plannedId }, "PUT");
@@ -643,6 +651,7 @@ export default function MySprintPage() {
   }, [rowIds]);
   const bulkHold = chosen.filter(queued);
   const bulkRetry = chosen.filter((t) => t.claim === "mine" && !t.prUrl && t.implementOrder > 0 && (t.implementState === "failed" || t.implementState === "skipped"));
+  const bulkRun = chosen.filter((t) => t.claim === "mine" && !t.prUrl && t.implementOrder > 0 && ["pending", "failed", "skipped"].includes(t.implementState));
   // Run settings only matter to a ticket the scheduler has yet to run.
   const bulkSettings = chosen.filter((t) => t.claim === "mine" && !t.prUrl && ["pending", "failed", "skipped"].includes(t.implementState));
   const bulkRemove = chosen.filter((t) => t.implementState !== "running" && t.reviewState !== "running");
@@ -1010,6 +1019,7 @@ export default function MySprintPage() {
                   <div style={{ ...card({ padding: "8px 12px" }), display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
                     <span style={{ fontSize: FONT.sm, fontWeight: 700, color: COLORS.text }}>{chosen.length} selected</span>
                     <div style={{ flex: 1 }} />
+                    <button type="button" className="te-action-btn" disabled={!bulkRun.length} onClick={() => bulk(bulkRun, (t) => runNow(t.id))} style={{ ...ctaButtonStyle("primary"), opacity: bulkRun.length ? 1 : 0.4 }}>Run {bulkRun.length}</button>
                     <button type="button" className="te-action-btn" disabled={!bulkHold.length} onClick={() => bulk(bulkHold, (t) => holdNow(t.id))} style={{ ...ctaButtonStyle("ghost"), opacity: bulkHold.length ? 1 : 0.4 }}>Hold {bulkHold.length}</button>
                     <button type="button" className="te-action-btn" disabled={!bulkSettings.length} onClick={() => setBulkOptions(true)} style={{ ...ctaButtonStyle("ghost"), opacity: bulkSettings.length ? 1 : 0.4 }}>Settings {bulkSettings.length}</button>
                     <button type="button" className="te-action-btn" disabled={!bulkRetry.length} onClick={askBulkRetry} style={{ ...ctaButtonStyle("warning"), opacity: bulkRetry.length ? 1 : 0.4 }}>Retry / resume {bulkRetry.length}</button>

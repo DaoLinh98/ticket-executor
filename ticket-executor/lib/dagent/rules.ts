@@ -43,6 +43,23 @@ export function isPlanned(file: ChangedFile, planned: string[]): boolean {
   });
 }
 
+/**
+ * Tracked files prePublish may restore to HEAD: edited in the worktree, never committed, outside the plan and the
+ * branch's own commits — a build's side effect (a lockfile `npm install` rewrote). Never reviewed, never pushed, so
+ * dropping them changes nothing published. Untracked, added, renamed or conflicted entries stay and keep blocking.
+ * `status` is `git status --porcelain=v2` output.
+ */
+export function strayEdits(status: string, repo: string, planned: string[], committed: string[]): string[] {
+  const ours = new Set(committed.map(norm));
+  return status
+    .split(/\r?\n/)
+    .filter((l) => l.startsWith("1 "))
+    .map((l) => ({ xy: l.split(" ")[1] ?? "", path: l.split(" ").slice(8).join(" ") }))
+    .filter((e) => /^[.MDT]{2}$/.test(e.xy) && e.path && !e.path.startsWith('"'))
+    .map((e) => e.path)
+    .filter((p) => !isScratch(p) && !ours.has(norm(p)) && !isPlanned({ repo, path: p }, planned));
+}
+
 export function diffViolations(files: ChangedFile[], added: AddedLine[], planned: string[]): Violation[] {
   const out: Violation[] = [];
   const label = (f: ChangedFile) => `${f.repo}/${f.path}`;
@@ -372,7 +389,7 @@ export function skillFrontMatter(text: string): { name: string; description: str
   };
 }
 
-export type Thread = { threadId: string; file: string; comment: string; decision: "fix" | "reject" | "informational"; reason: string };
+export type Thread = { threadId: string; file: string; comment: string; decision: "fix" | "reject" | "informational"; reason: string; evidence?: string };
 
 export function threadsOf(c: Pick<Ctx, "channels">): Thread[] {
   const t = c.channels.reviewTriage?.threads;

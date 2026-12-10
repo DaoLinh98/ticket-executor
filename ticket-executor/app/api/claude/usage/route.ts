@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentQuota } from "@/lib/claudeUsage";
 import { DB_CACHE_PREFIX, cached } from "@/lib/redis";
+import { requireUserId } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 // Short-cached: the header polls it. A failed read is never cached, and answers `quota: null`, not an error.
 export async function GET() {
   try {
-    const r = await cached(`${DB_CACHE_PREFIX}claude-usage`, 30, async () => {
+    const r = await cached(`${DB_CACHE_PREFIX}claude-usage:${await requireUserId()}`, 30, async () => {
       const read = await currentQuota();
       if (!read.quota) throw new Error("usage unavailable");
       return read;

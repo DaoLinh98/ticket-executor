@@ -1,3 +1,6 @@
+import { currentUser } from "@/lib/auth";
+import { withUser } from "@/lib/userContext";
+
 const POLL_MS = 1500;
 const HEARTBEAT_MS = 15000;
 
@@ -32,7 +35,8 @@ export function liveStream(req: Request, fingerprint: () => Promise<string>): Re
       beat = setInterval(() => {
         if (!closed) controller.enqueue(encoder.encode(": ping\n\n"));
       }, HEARTBEAT_MS);
-      tick();
+      // The poll outlives the request, so it names its user instead of reading the cookie each time.
+      void currentUser().then((user) => (user ? withUser(user.id, tick) : tick()));
       req.signal.addEventListener("abort", () => {
         stop();
         try {

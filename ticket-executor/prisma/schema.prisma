@@ -7,9 +7,10 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// App settings (single row, id = "default"). Mirrors the Settings modal.
+// App settings, one row per user. Mirrors the Settings modal.
 model Setting {
-  id             String   @id @default("default")
+  id             String   @id @default(cuid())
+  userId         String   @unique @default("") // owner; "" = the unowned legacy row, claimed by the admin on login
   provider       String   @default("azure-devops") // azure-devops | github | jira | gitlab
   // false → the 3D reactor backdrop is not rendered at all (AppReactor unmounts
   // it, disposing the WebGL context). Not a "pause": the setting means no
@@ -62,6 +63,7 @@ model Setting {
 // active row in the header re-points ticket, project, sprint and review loading
 // at that organization without touching a single call site.
 model ProviderCredential {
+  userId    String   @default("") // owner; "" = unowned legacy row, claimed by the admin on login
   id        String   @id @default(cuid())
   provider  String // azure-devops | github | jira | gitlab
   // Operator-given name for the connection. Empty falls back to the name
@@ -91,8 +93,9 @@ model ProviderCredential {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([provider, org])
+  @@unique([userId, provider, org])
   @@index([provider])
+  @@index([userId])
 }
 
 // A Claude account the CLI can run as instead of this machine's own login
@@ -101,6 +104,7 @@ model ProviderCredential {
 // the accessToken of a pasted .credentials.json), encrypted by lib/crypto.ts and
 // handed to the CLI as CLAUDE_CODE_OAUTH_TOKEN — never sent to a page.
 model ClaudeCredential {
+  userId    String   @default("") // owner; "" = unowned legacy row, claimed by the admin on login
   id           String    @id @default(cuid())
   label        String    @default("")
   token        String
@@ -122,12 +126,13 @@ model ClaudeCredential {
 // Overview tab's Combobox can offer them as saved options next time (any
 // project/session), not just the ones seen in the current tickets list.
 model SavedOption {
+  userId    String   @default("") // owner; "" = unowned legacy row, claimed by the admin on login
   id        String   @id @default(cuid())
   kind      String   // "rootRepo" | "project" | "skill"
   value     String
   createdAt DateTime @default(now())
 
-  @@unique([kind, value])
+  @@unique([userId, kind, value])
 }
 
 // Remembers which Root Repo a Project was last run with, so opening a
@@ -139,6 +144,7 @@ model SavedOption {
 // overwrite the first, and the scheduler would then check out the wrong clone at
 // two in the morning.
 model RootRepoProjectMap {
+  userId    String   @default("") // owner; "" = unowned legacy row, claimed by the admin on login
   id        String   @id @default(cuid())
   provider  String   @default("")
   org       String   @default("")
@@ -146,7 +152,7 @@ model RootRepoProjectMap {
   rootRepo  String
   updatedAt DateTime @updatedAt
 
-  @@unique([provider, org, project])
+  @@unique([userId, provider, org, project])
 }
 
 // Which pull request a ticket's review lives on, once anything has resolved it.
@@ -166,13 +172,14 @@ model RootRepoProjectMap {
 // stale `DagentRun.prUrl` already relies on. That is why there is no TTL to tune and
 // no invalidation to get wrong.
 model TicketPullRequest {
+  userId    String   @default("") // owner; "" = unowned legacy row, claimed by the admin on login
   id        String   @id @default(cuid())
   provider  String
   ticketId  String
   prUrl     String
   updatedAt DateTime @updatedAt
 
-  @@unique([provider, ticketId])
+  @@unique([userId, provider, ticketId])
 }
 
 // The developer's plan for one sprint: the queue the agent works through, and
@@ -186,6 +193,7 @@ model TicketPullRequest {
 // A plan is `draft` until a human activates it. Nothing is ever scheduled from a
 // draft: the step after activation spends money and writes to the tracker.
 model SprintPlan {
+  userId    String   @default("") // owner; "" = unowned legacy row, claimed by the admin on login
   id            String   @id @default(cuid())
   provider      String
   org           String
@@ -233,7 +241,7 @@ model SprintPlan {
 
   items         PlannedTicket[]
 
-  @@unique([provider, org, project, sprint, identityEmail])
+  @@unique([userId, provider, org, project, sprint, identityEmail])
 }
 
 // One ticket's place in a plan, and what has actually happened to it.
@@ -368,6 +376,7 @@ model PlannedTicketPr {
 // is answered by rows saying which ticket was considered and what stopped it —
 // never by the server's console output, which is gone by morning.
 model AutomationEvent {
+  userId    String   @default("") // owner; "" = unowned legacy row, claimed by the admin on login
   id        String   @id @default(cuid())
   planId    String   @default("")
   ticketId  String   @default("")
@@ -396,14 +405,17 @@ model AutomationEvent {
 // that response means the subscription no longer exists anywhere, so keeping it
 // would only buy a guaranteed failure on every future send.
 model PushSubscription {
+  userId    String   @default("") // owner; "" = unowned legacy row, claimed by the admin on login
   id        String   @id @default(cuid())
-  endpoint  String   @unique
+  endpoint  String
   p256dh    String
   auth      String
   // What the device called itself when it subscribed, so the Settings list can
   // say "iPhone" rather than a 200-character endpoint URL.
   label     String   @default("")
   createdAt DateTime @default(now())
+
+  @@unique([userId, endpoint])
 }
 
 // The notifications already pushed, keyed by the same key the bell dedupes on.
@@ -416,10 +428,12 @@ model PushSubscription {
 // Persisted rather than held in memory because the opposite failure is the
 // costly one: a restart that forgot would re-push everything at once, at 3am.
 model PushDelivery {
-  key    String   @id
+  userId    String   @default("") // owner; "" = unowned legacy row, claimed by the admin on login
+  key    String
   sentAt DateTime @default(now())
 
   @@index([sentAt])
+  @@id([userId, key])
 }
 
 /// Which notifications the developer has already seen.
@@ -435,12 +449,14 @@ model PushDelivery {
 /// rule lives in `isUnread()` (lib/notifications.ts) and this table only stores
 /// what it compares against.
 model NotificationRead {
+  userId    String   @default("") // owner; "" = unowned legacy row, claimed by the admin on login
   /// `kind::ticketId::refId` — `notificationKey()` in lib/notifications.ts.
-  key    String   @id
+  key    String
   seen   String
   readAt DateTime @default(now())
 
   @@index([readAt])
+  @@id([userId, key])
 }
 
 /// One day's work report, exactly as the Report page left it.
@@ -453,8 +469,9 @@ model NotificationRead {
 /// Keyed per organization, project and day: a report is a statement about one
 /// day, and yesterday's is kept rather than overwritten.
 model ReportDraft {
+  userId    String   @default("") // owner; "" = unowned legacy row, claimed by the admin on login
   /// `provider::org::project::YYYY-MM-DD`
-  key       String   @id
+  key       String
   reportDay String
   /// `ReportDraftState` from lib/report.ts.
   state     Json
@@ -463,11 +480,13 @@ model ReportDraft {
   updatedAt DateTime @updatedAt
 
   @@index([reportDay])
+  @@id([userId, key])
 }
 
 /// Every event notification the bell has reported, kept so the panel shows the
 /// full record rather than only what the live sources still hold.
 model NotificationHistory {
+  userId    String   @default("") // owner; "" = unowned legacy row, claimed by the admin on login
   key         String
   scope       String
   kind        String
@@ -481,7 +500,7 @@ model NotificationHistory {
   at          DateTime
   createdAt   DateTime @default(now())
 
-  @@id([scope, key])
+  @@id([userId, scope, key])
   @@index([scope, at])
 }
 
@@ -489,6 +508,7 @@ model NotificationHistory {
 // the analysis of them, the developer's decision and the reply. Rules in `lib/qaFollowUp.ts`; at most one
 // open case per ticket. Kept on the table the earlier reply drafts used, so their watermarks carry over.
 model QaCase {
+  userId    String   @default("") // owner; "" = unowned legacy row, claimed by the admin on login
   id              String    @id @default(cuid())
   planId          String
   plannedTicketId String
@@ -525,6 +545,7 @@ model QaCase {
 }
 
 model DagentRun {
+  userId    String   @default("") // owner; "" = unowned legacy row, claimed by the admin on login
   id               String    @id @default(cuid())
   ticketId         String
   ticketUrl        String    @default("")
@@ -614,4 +635,45 @@ model DagentArtifact {
   createdAt DateTime  @default(now())
 
   @@index([runId, kind])
+}
+
+// An account that can sign in. Registration → email verification → (admin
+// approval) → active. `status`: unverified (email link not clicked yet) |
+// pending (verified, waiting for an admin) | active | rejected. The address in
+// ADMIN_EMAIL skips approval and is made `admin` when it verifies. Usernames are
+// stored lower-case. Nothing else in the schema references a user yet.
+model User {
+  id           String                   @id @default(cuid())
+  email        String                   @unique
+  username     String                   @unique
+  passwordHash String
+  role         String                   @default("user") // admin | user
+  status       String                   @default("unverified")
+  createdAt    DateTime                 @default(now())
+  sessions     Session[]
+  emailTokens  EmailVerificationToken[]
+}
+
+// Only the SHA-256 of the emailed token is stored, so a database read cannot be
+// turned into a working verification link.
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Server-side login session; the cookie holds the raw token, the row its hash.
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

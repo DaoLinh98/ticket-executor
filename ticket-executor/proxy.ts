@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { AUTH_COOKIE, authDisabled, isValidToken } from "@/lib/auth";
+import { AUTH_COOKIE, userForToken } from "@/lib/auth";
 
 // Auth gate (Next 16 renamed Middleware -> Proxy). Runs on every request the
 // matcher below lets through: unauthenticated page requests redirect to /login,
@@ -16,6 +16,9 @@ const PUBLIC_PATHS = new Set([
   "/login",
   "/api/auth/login",
   "/api/auth/logout",
+  "/api/auth/register",
+  "/api/auth/verify",
+  "/api/auth/resend",
   "/manifest.webmanifest",
   "/sw.js",
 ]);
@@ -23,39 +26,20 @@ const PUBLIC_PATHS = new Set([
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // No password configured -> auth disabled (keeps local dev unbroken). The
-  // login form is unusable in that state, so send it to the app rather than
-  // showing a password field nothing will accept.
-  //
-  // Cloned from `nextUrl` rather than built with `new URL(path, request.url)`:
-  // NextURL re-applies the deployment's basePath on the way out, and the plain
-  // URL does not. Under the container's `basePath: "/dagent"` build the plain
-  // form emitted `Location: /`, which is a 404 there — so the one redirect that
-  // fires when the gate is off sent every stale /dagent/login link to a dead page.
-  if (authDisabled()) {
-    if (pathname === "/login") {
-      const home = request.nextUrl.clone();
-      home.pathname = "/";
-      return NextResponse.redirect(home);
-    }
-    return NextResponse.next();
-  }
-
   if (PUBLIC_PATHS.has(pathname)) return NextResponse.next();
 
-  const authed = await isValidToken(request.cookies.get(AUTH_COOKIE)?.value);
-  if (authed) return NextResponse.next();
+  const user = await userForToken(request.cookies.get(AUTH_COOKIE)?.value);
+  if (user) return NextResponse.next();
 
   // Unauthenticated API calls get a 401; everything else redirects to login.
   if (pathname.startsWith("/api/")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Cloned from `nextUrl` for the basePath reason described above. This one
-  // matters more than it looks: under `basePath: "/dagent"` the plain form sends
-  // every unauthenticated page request to `/login`, which is a 404 there — so
-  // the login page was unreachable by the one route that is supposed to lead
-  // to it.
+  // Cloned from `nextUrl` rather than built with `new URL(path, request.url)`:
+  // NextURL re-applies the deployment's basePath on the way out, and the plain
+  // URL does not — under `basePath: "/dagent"` the plain form sends every
+  // unauthenticated page request to a `/login` that is a 404 there.
   const loginUrl = request.nextUrl.clone();
   loginUrl.pathname = "/login";
   return NextResponse.redirect(loginUrl);

@@ -1,4 +1,5 @@
-import { prisma } from "@/lib/prisma";
+import { prisma, requireUserId } from "@/lib/prisma";
+import { currentUser } from "@/lib/auth";
 import { clearMcpProbe } from "@/lib/mcp";
 import { normalizeProvider } from "@/lib/tickets";
 import { activeConnection, type ConnectionView } from "@/lib/providerCredentials";
@@ -10,6 +11,8 @@ export const dynamic = "force-dynamic";
 const clean = (s: string) => s.replace(/[\r\n]+/g, "").trim();
 
 
+const isAdmin = async () => (await currentUser())?.role === "admin";
+
 type SettingRow = Awaited<ReturnType<typeof getOrCreateSetting>>;
 
 /**
@@ -20,8 +23,9 @@ type SettingRow = Awaited<ReturnType<typeof getOrCreateSetting>>;
  * schema and forgotten here renders as a missing value in the UI, whereas one
  * forgotten from a blacklist leaks.
  */
-function publicSettings(s: SettingRow, cred: ConnectionView | null) {
+function publicSettings(s: SettingRow, cred: ConnectionView | null, isAdmin: boolean) {
   return {
+    isAdmin,
     provider: s.provider,
     scope: s.scope,
     personalAccount: s.personalAccount,
@@ -53,7 +57,7 @@ export async function GET(req: Request) {
   const s = await getOrCreateSetting();
   const { searchParams } = new URL(req.url);
   const provider = normalizeProvider(searchParams.get("provider") ?? s.provider);
-  return jsonNoStore({ settings: publicSettings(s, await activeConnection(provider)) });
+  return jsonNoStore({ settings: publicSettings(s, await activeConnection(provider), await isAdmin()) });
 }
 
 export async function POST(req: Request) {
@@ -83,8 +87,8 @@ export async function POST(req: Request) {
     data.hoursPerStoryPoint = Math.max(0, body.hoursPerStoryPoint);
 
   const s = await prisma.setting.upsert({
-    where: { id: "default" },
-    create: { id: "default", ...data },
+    where: { userId: await requireUserId() },
+    create: data,
     update: data,
   });
   // The only writer of this row, so this is the only place the cached copy can
@@ -102,7 +106,7 @@ export async function POST(req: Request) {
   // the next run on a setup that no longer exists.
   if (typeof body.provider === "string" || typeof body.manageMcp === "boolean") clearMcpProbe();
 
-  return jsonNoStore({ settings: publicSettings(s, await activeConnection(provider)) });
+  return jsonNoStore({ settings: publicSettings(s, await activeConnection(provider), await isAdmin()) });
 }
 
 // PATCH /api/settings { ticketBudgetUsd } — the per-ticket budget, saved on its own from Settings → Flow Runner.
@@ -114,10 +118,10 @@ export async function PATCH(req: Request) {
   if (typeof body.ticketBudgetUsd !== "number" || !Number.isFinite(body.ticketBudgetUsd) || body.ticketBudgetUsd < 0)
     return jsonNoStore({ error: "ticketBudgetUsd must be a number of USD, 0 or more." }, { status: 400 });
   const s = await prisma.setting.upsert({
-    where: { id: "default" },
-    create: { id: "default", ticketBudgetUsd: body.ticketBudgetUsd },
+    where: { userId: await requireUserId() },
+    create: { ticketBudgetUsd: body.ticketBudgetUsd },
     update: { ticketBudgetUsd: body.ticketBudgetUsd },
   });
   await invalidateSetting();
-  return jsonNoStore({ settings: publicSettings(s, await activeConnection(normalizeProvider(s.provider))) });
+  return jsonNoStore({ settings: publicSettings(s, await activeConnection(normalizeProvider(s.provider)), await isAdmin()) });
 }

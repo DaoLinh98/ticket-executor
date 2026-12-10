@@ -38,7 +38,15 @@ runner beyond `node --test`; ask before adding tooling.
 - **Pure rule modules** — `identity`, `sprintPlan`, `notifications`, `ticketLifecycle`: no Prisma, no provider,
   tested in ~1s. A rule acted on unattended lives here, not in a route or component.
 - **Providers** — `lib/tickets.ts` dispatches on `ProviderId`; clients `lib/ado.ts` / `lib/github.ts`. **Auth** —
-  `APP_ACCESS_PASSWORD`, `lib/auth.ts` HMAC cookie, `proxy.ts` gate, `/login` + `/api/auth/*` public; empty = no gate.
+  accounts: `User` / `Session` / `EmailVerificationToken`; register → email link (`lib/mailer.ts`, SMTP; no `SMTP_HOST` = logged)
+  → `pending` until an admin approves on `/users` (`ADMIN_EMAIL` skips approval and becomes `admin`); pure helpers in
+  `lib/authCore.ts`, DB sessions in `lib/auth.ts`, `proxy.ts` gate, `/login` + `/api/auth/{login,logout,register,verify,resend}` public.
+  **Data is per user**: `lib/prisma.ts` is a client extension that filters every read/write of the user-owned tables
+  (`SCOPED`, plus children through `CHILD_OF`) by the current user and stamps `userId` on create. A request resolves it from the
+  session cookie; anything detached (a run's `drive()`, scheduler, push watcher, SSE poll) runs in `withUser(id, …)`, and only
+  boot-time sweeps use `withAllUsers()` (`lib/userContext.ts`). No context = a thrown error, never an unfiltered query.
+  Compound keys that include `userId` take `await requireUserId()`; cache keys carry it. Rows from before accounts have
+  `userId ""` and the first admin login claims them (`claimLegacyRows()`).
 - **Boot** — `instrumentation.ts` installs bundled `skills/` + `agents/`, then starts the scheduler, plus the
   read-only push watcher (`lib/push.ts`, `lib/pushWatcher.ts`, `app/api/push/*`,
   `public/sw.js`, `app/manifest.ts` — iOS push needs a Home-Screen install, `display: "standalone"`).
@@ -65,14 +73,14 @@ A picked skill's `baseBranch` → `seatBase()` moves each repo with `origin/<bra
 | `evaluate` | agent | `reviewer` | `base..HEAD` vs AC + plan + warnings → `blockers`, `checked` (evidence table, shown on `/workflow`), `assumptions` (publisher lists them in the PR as "Not verified"); brief carries implement's `manualChecks` (never verified or blocked on); `checkReview()` logs an unproven pass as `reviewNotes` (UI badge, route unchanged) | prePublish / fix / reflect |
 | `fix` | agent | `fixer` | exactly the blockers (`fixBlockersOf()`: a rebase conflict, else a hard diff violation, else the review's), commit; ≤ `MAX_FIX_ATTEMPTS` (5) — shared by harness and review blockers; a harness blocker past the budget = FAIL. A later round's brief carries the previous attempt (given / reported / left unchanged); the re-review reads its disputes as "Fixer's account". `stalledFix()`: the review re-raises the blockers the last fix was given (same count, same files, ≥ 50 % word overlap) → reflect at once, not the rest of the budget | syncBase / reflect |
 | `reflect` | agent | `reflector` | maybe a lesson in Root repo `KNOWLEDGE.md`; brief: why it stops (blocked / no progress / budget), the blockers standing (what a blocked fixer was given, else the review's), what the last fix left unchanged | FAIL |
-| `prePublish` | check | git | clean, right branch, HEAD verified, base unmoved (re-sync ≤ `MAX_PRE_PUBLISH` 3). After a re-sync, diffGuard skips the re-review when every repo's own diff hashes (`diffHashes`) to what the passing review judged (`reviewedDiffs`) | publish / syncBase / FAIL |
+| `prePublish` | check | git | first restores to HEAD each tracked edit outside the plan and the branch's commits (`strayEdits()`: a build's side effect, e.g. a lockfile `npm install` rewrote — never reviewed, not pushed; logged as a warning, listed in `restored`); then clean, right branch, HEAD verified, base unmoved (re-sync ≤ `MAX_PRE_PUBLISH` 3). After a re-sync, diffGuard skips the re-review when every repo's own diff hashes (`diffHashes`) to what the passing review judged (`reviewedDiffs`) | publish / syncBase / FAIL |
 | `publish` | agent | `publisher` | push + open/reuse **draft PR** per repo; description = `prBody()` verbatim (summary = what implement did, AC table with files changed + the review's result, verification — no decisions, manual checks or open review points), held under `prBodyLimit()` (ADO refuses a create past 4000 chars: compact rows first, then cut on a line, with a note naming the run); `maxVisits: 1` | verifyPublish / FAIL |
 | `verifyPublish` | check | git + provider | remote head = HEAD, draft, ticket linked, PR targets the skill's base or the default branch (ADO read-back) | END / NEEDS_REVIEW |
 | `recap` | agent | `recapper` | the epilogue every ending passes through (see 10). Brief = the whole run from `channels` (ending + AC + plan + delivery + diff + review + what is left open); writes `headline` + up to 6 sections (`outcome`/`ask`/`work`/`review`/`watch`/`next`), **each in English and Vietnamese in the one turn**, saved as artifact `recap`. `tools: StructuredOutput` only — no files, no git, no work item; `maxVisits: MAX_RECAPS` (3) | the stashed ending |
 
 Also in `GRAPHS` (keyed by `Flow`; `Ctx.flow` / `Ctx.prUrl`):
 **`dagent-fix-review-v2`** — `setup` on the PR source branch (`loadPullRequestBranch()`) → `reviewTriage`
-(`review-triager`) → `implement` → `diffGuard` ⇄ `evaluate` ⇄ `fix` → `prePublish` → `respond` (`responder`: push,
+(`review-triager`; every thread carries `reason` + `evidence`, and recap lists each one left without a code change with both) → `implement` → `diffGuard` ⇄ `evaluate` ⇄ `fix` → `prePublish` → `respond` (`responder`: push,
 one reply per thread, **never resolve**). No `syncBase` — a published PR branch is never rebased.
 **`dagent-fix-qa-v4`** — `setup` → `qaTriage` (`qa-triager`; seeded `followUp` without a `decision` → END: analysis only;
 `no-fix-needed` → END with `qaReply`) → `implement` …
@@ -97,8 +105,8 @@ one reply per thread, **never resolve**). No `syncBase` — a published PR branc
 4. **Admission is `startRun()`**: preflight + `checkAgents()` (installed, named right, allows `StructuredOutput`,
    has a body, not older than bundled), then under `ticket-executor:dagent-admission`: no active D-Agent run for
    the ticket, and a free slot (`concurrentRuns`).
-5. **Park only for the PO; decide the rest**: `NEEDS_INPUT` parks → `recheck-readiness` (by hand, or Flow Runner once
-   the PO replies to the posted questions). `NEEDS_REVIEW` (read-back mismatch, or implement changed nothing) **ends the
+5. **Park only for the PO; decide the rest**: `NEEDS_INPUT` parks → `recheck-readiness` (by hand, with or without an
+   answer typed on `/workflow` — `Ctx.answer`, per turn, brief only, never posted — or Flow Runner once the PO replies to the posted questions). `NEEDS_REVIEW` (read-back mismatch, or implement changed nothing) **ends the
    run `succeeded`** — the transition carries the reason, `runOutcomes().output.needsReview` exposes it, Flow Runner
    flags the row until "Mark reviewed" (`accept` only settles legacy parked runs); `output.noChange` settles the row
    `no-fix-needed`. Failed or cancelled → new run from `retryNodeFor()` (`retryPolicy.ts`: `plan` / `implement` /
@@ -130,8 +138,8 @@ After touching `lib/dagent/` or `lib/workflow/`:
 - **Identity** (`identityEmail` / `identityName`) lives on that row, not `Setting`. `isMine()` / `mineOnly()`
   (`lib/identity.ts`) are the only answer; **empty identity = no filter, and `isMine` is false** for every ticket.
 - **Claude account** = `lib/claudeAccounts.ts` only: saved `ClaudeCredential` rows (Settings → Claude, OAuth token
-  encrypted, passed as `CLAUDE_CODE_OAUTH_TOKEN`) in priority order, then the machine's `~/.claude` login as the last
-  resort (only `IS_SANDBOX=1` added at uid 0). `runWithClaudeAccounts()` re-runs a turn on the next account when
+  encrypted, passed as `CLAUDE_CODE_OAUTH_TOKEN`) in priority order, then — for an **admin only** — the machine's `~/.claude` login as the last
+  resort (a user with no usable saved credential gets `NO_CLAUDE_ACCOUNT`, never the owner's quota) (only `IS_SANDBOX=1` added at uid 0). `runWithClaudeAccounts()` re-runs a turn on the next account when
   `classifyFailure()` (`lib/claudeAuth.ts`, pure) says limit (→ `limitedUntil`) or auth (→ `invalidAt`, bell asks to
   replace it, as for a known expiry). D-Agent turns + Flow Runner `runTurn()` fall back; Ask takes the first ready
   account; Slack and the terminal stay on the machine login. The PAT reaches agents
@@ -167,7 +175,7 @@ stay in `RETIRED_SKILLS` so D-Agent turns keep them denied.
    ends after `qaTriage`; `reconcileQaCases()` stores `normalizeFindings()` + `recommend()` — the harness's verdict,
    an unproven `not-defect` becomes `needs-info`. The developer approves a fix (`approveFix()` → `qa` run seeded with
    the binding `decision`), posts the reply, or dismisses; only `postCaseReply()` writes to the work item. Comments
-   after a case's window open the next case (`followUpAfter()`); the bell re-raises a waiting case every `SLA_MS`.
+   after a case's window open the next case (`followUpAfter()`); the bell raises a waiting case once per state (waiting longer only updates its "waiting over Nh" text).
 9. **Failures are classified, not just counted** (`lib/dagent/retryPolicy.ts`, pure): `transient` → the tick retries it
    (`retryTransientFailure()`, before new work, ≤ `MAX_AUTO_RETRIES` in a row, from `retryNodeFor()`); `env` → plan's
    `autoImplement` switched off until the setup is fixed; `agent` → waits for the developer.
@@ -216,7 +224,7 @@ appears, disappears or moves animates in and out, and the layout around it eases
 - **Root repo is per ticket** (`RootRepoProjectMap`), re-validated server-side before any spawn. **Preflight checks go
   in `lib/preflight.ts`**: `runPreflight()` (System Check), `validateRootRepo()` + `validateAgentAccess()`.
 - **Host and container must not run at once** — `reconcileOrphans()` fails any `running` D-Agent row it doesn't hold.
-- **`lib/terminal.ts` / `lib/ask.ts` spawn `claude` but are deliberately not runs** — no graph, worktree, `DagentRun`
+- **`lib/terminal.ts` (admin only: `POST /api/tickets/[id]/terminal` is 403 otherwise, the button is hidden) / `lib/ask.ts` spawn `claude` but are deliberately not runs** — no graph, worktree, `DagentRun`
   row or admission; one Ask session per Root repo; needing a schema or gate makes it an engine run.
 - **No hard spend ceiling by design** (Cancel stops a run). `Setting.ticketBudgetUsd` is a soft limit
   (`lib/execution/budget.ts`): over it, the scheduler stops auto-retry and auto review fix for that ticket and My Sprint

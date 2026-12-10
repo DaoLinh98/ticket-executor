@@ -3,7 +3,7 @@
 // The rules about what a report *is* live in `lib/report.ts`, which has no
 // database; this file is only the row it is stored in.
 
-import { prisma } from "@/lib/prisma";
+import { prisma, requireUserId } from "@/lib/prisma";
 import { REPORT_TASKS, emptyDraft, emptyTasks, type ReportDraftState } from "@/lib/report";
 
 export type DraftKey = {
@@ -34,7 +34,7 @@ function rowKey(k: DraftKey): string {
  * removed today stays removed.
  */
 export async function loadDraft(k: DraftKey, name: string, sprintStart = ""): Promise<ReportDraftState> {
-  const row = await prisma.reportDraft.findUnique({ where: { key: rowKey(k) } });
+  const row = await prisma.reportDraft.findFirst({ where: { key: rowKey(k) } });
   if (row) return normalize(row.state, name);
   const draft = emptyDraft(name);
   if (!sprintStart || k.day <= sprintStart) return draft;
@@ -54,7 +54,7 @@ export async function saveDraft(k: DraftKey, state: ReportDraftState): Promise<v
   const key = rowKey(k);
   const value = normalize(state, state.name);
   await prisma.reportDraft.upsert({
-    where: { key },
+    where: { userId_key: { userId: await requireUserId(), key } },
     create: { key, reportDay: k.day, state: value },
     update: { state: value },
   });
@@ -71,7 +71,7 @@ export async function markSent(k: DraftKey, state: ReportDraftState, text: strin
   const value = normalize(state, state.name);
   const sentAt = new Date();
   await prisma.reportDraft.upsert({
-    where: { key },
+    where: { userId_key: { userId: await requireUserId(), key } },
     create: { key, reportDay: k.day, state: value, sentText: text, sentAt },
     update: { state: value, sentText: text, sentAt },
   });
@@ -79,7 +79,7 @@ export async function markSent(k: DraftKey, state: ReportDraftState, text: strin
 }
 
 export async function loadSent(k: DraftKey): Promise<SentReport | null> {
-  const row = await prisma.reportDraft.findUnique({
+  const row = await prisma.reportDraft.findFirst({
     where: { key: rowKey(k) },
     select: { reportDay: true, sentText: true, sentAt: true },
   });

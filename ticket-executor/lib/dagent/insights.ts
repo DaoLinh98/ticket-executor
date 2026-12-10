@@ -1,7 +1,7 @@
 // Insights — the reads behind the Insights page. The numbers are folded by `lib/runMetrics.ts` (pure, tested);
 // this file only picks the window, reads the runs, steps and planned tickets in it, and caches the result.
 
-import { prisma } from "../prisma";
+import { prisma, requireUserId } from "../prisma";
 import { cached, DB_CACHE_PREFIX } from "../redis";
 import { resolveCredential } from "../providerCredentials";
 import { getOrCreateSetting } from "../settings";
@@ -46,7 +46,7 @@ export async function loadInsights(period: InsightsPeriod): Promise<InsightsPayl
     prisma.plannedTicket.aggregate({ _max: { updatedAt: true } }),
   ]);
   const fingerprint = `${runsAgg._count}|${runsAgg._max.updatedAt?.getTime() ?? 0}|${ticketsAgg._max.updatedAt?.getTime() ?? 0}`;
-  const key = `${DB_CACHE_PREFIX}insights:${fingerprint}:${period}:${provider}:${org}:${identity.email}:${setting.ticketBudgetUsd}`;
+  const key = `${DB_CACHE_PREFIX}insights:${await requireUserId()}:${fingerprint}:${period}:${provider}:${org}:${identity.email}:${setting.ticketBudgetUsd}`;
   return cached(key, 60, async () => {
     const plan = await activePlan(provider, org, identity.email);
     const now = Date.now();

@@ -541,6 +541,8 @@ export function reviewTriagePrompt(c: Ctx): string {
         "Read every open review thread on the pull request above and judge each one against the code and the ticket." +
           (feedback ? " Also evaluate all reviewer findings provided above." : ""),
         `Return one \`threads\` entry per open thread (and user finding) and the Thread Decisions table in \`planMd\`; the harness writes it to \`${PLAN_FILE}\`.`,
+        "For every thread you do not fix (`reject` / `informational`), `reason` says why no code change is needed and `evidence` proves it: " +
+          "`path:line` with the quoted code, the ticket's words, or the command run and its result — the developer reads it in the run's summary instead of re-checking.",
         DIGEST_JOB,
         "Do not write files and do not reply to any thread.",
       ]),
@@ -789,6 +791,21 @@ const ENDING: Record<string, string> = {
 
 type CheckRow = { subject?: string; how?: string; evidence?: string; result?: string };
 
+// A review fix's threads answered without a code change, each with the triager's reason and evidence.
+function threadsKept(c: Ctx): string {
+  const kept = threadsOf(c).filter((t) => t.decision !== "fix");
+  return section(
+    "Review threads answered without a code change",
+    kept.map((t, i) =>
+      [
+        `${i + 1}. [thread ${t.threadId}, ${t.decision}]${t.file ? ` ${t.file} —` : ""} ${t.comment}`,
+        `   Reason: ${t.reason || "none given"}`,
+        `   Evidence: ${String(t.evidence ?? "").trim() || "none given — say it is unproven"}`,
+      ].join("\n"),
+    ),
+  );
+}
+
 // Everything the run recorded, laid out as the recapper's source material. It reads nothing else: no files, no git,
 // no work item — every later panel on /workflow is built from these same channels.
 function runStory(c: Ctx): string {
@@ -818,6 +835,7 @@ function runStory(c: Ctx): string {
       `Implementer's own verification: tests ${v.tests ?? "not reported"}, build ${v.build ?? "not reported"}, acceptance criteria ${v.acceptanceCriteria ?? "not reported"}.`,
       ...(deviations.length ? ["Diverged from the plan:", ...deviations.map((x) => `- ${x.what ?? ""} — ${x.why ?? ""}`)] : []),
     ]),
+    ...(c.flow === "review" ? [threadsKept(c)] : []),
     section("What the review proved", [
       ...(ev.verdict ? [`Verdict: ${String(ev.verdict)}${rounds ? ` after ${rounds} fix round(s)` : " on the first pass"}.`] : []),
       ...(checked.length ? ["Checks it ran:", ...checked.map((x) => `- [${x.result ?? ""}] ${x.subject ?? ""} — ${x.evidence ?? ""}`)] : []),
@@ -846,6 +864,13 @@ export function recapPrompt(c: Ctx): string {
         "Write what a fact means, not where it came from: \"the import now skips Historical agreements\", never \"the evaluate node returned pass\". " +
           "Never name a node, an agent or this brief's headings.",
         "Keep every acceptance criterion's fate visible in the `ask` section: met, already on the base, or not done — with the one piece of proof that settles it.",
+        ...(c.flow === "review"
+          ? [
+              "This run fixed review threads: the `ask` section has one line per thread. A fixed thread: what changed, with its proof. " +
+                "A thread left without a code change: its id and file, the decision (rejected / informational), the reason, and the specific evidence " +
+                "(`path:line` with the quoted code, the ticket's words, or the command result) — copied, not summarised away. Evidence the brief marks as missing is written as unproven.",
+            ]
+          : []),
         "A bullet a developer cannot act on or check is noise. Cut it rather than round the section up to five.",
         "Write `bulletsVi` as natural Vietnamese a developer would say out loud — not a word-for-word rendering of the English. " +
           "Same facts, same order, one Vietnamese line per English line. Leave identifiers, paths, branch names, numbers and URLs untranslated.",

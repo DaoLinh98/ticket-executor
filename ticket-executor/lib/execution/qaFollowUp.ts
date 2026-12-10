@@ -129,8 +129,8 @@ const NO_DEVELOPER = "The active connection's identity is missing or is not this
 async function rootRepoOf(item: { project: string; plan: { provider: string; org: string; project: string } }): Promise<string> {
   const project = item.project || item.plan.project;
   if (!project) return "";
-  const mapped = await prisma.rootRepoProjectMap.findUnique({
-    where: { provider_org_project: { provider: item.plan.provider, org: item.plan.org, project } },
+  const mapped = await prisma.rootRepoProjectMap.findFirst({
+    where: { provider: item.plan.provider, org: item.plan.org, project },
   });
   return mapped?.rootRepo ?? "";
 }

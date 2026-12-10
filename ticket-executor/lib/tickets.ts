@@ -10,7 +10,7 @@ import {
   getGithubIssues, getGithubPullRequestReview, getGithubStatusOptions, updateGithubStatus, isGithubPullRequestAbandoned,
   getGithubPullRequestCommits, getGithubCommitFiles,
 } from "./github";
-import { prisma } from "./prisma";
+import { prisma, requireUserId } from "./prisma";
 import { prNumberFromUrl } from "./execution/reviewTargets";
 import { hasIdentity, type DevIdentity } from "./identity";
 import { resolveCredential } from "./providerCredentials";
@@ -500,10 +500,11 @@ async function rememberPrUrls(
   const fresh = found.filter((f) => f.ticketId && f.prUrl && known.get(f.ticketId) !== f.prUrl);
   if (!fresh.length) return;
   try {
+    const userId = await requireUserId();
     await Promise.all(
       fresh.map((f) =>
         prisma.ticketPullRequest.upsert({
-          where: { provider_ticketId: { provider, ticketId: f.ticketId } },
+          where: { userId_provider_ticketId: { userId, provider, ticketId: f.ticketId } },
           create: { provider, ticketId: f.ticketId, prUrl: f.prUrl },
           update: { prUrl: f.prUrl },
         })

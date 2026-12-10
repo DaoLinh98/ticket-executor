@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma, requireUserId } from "@/lib/prisma";
 import { jsonNoStore } from "@/lib/http";
 import type { ReadMap } from "@/lib/notifications";
 
@@ -47,10 +47,11 @@ export async function POST(req: Request) {
   // Upsert rather than createMany+skipDuplicates: a key that is already read
   // with an older fingerprint has to take the new one, which is what makes a
   // changed-then-re-read notification stay read.
+  const userId = await requireUserId();
   await prisma.$transaction(
     entries.map((e) =>
       prisma.notificationRead.upsert({
-        where: { key: e.key },
+        where: { userId_key: { userId, key: e.key } },
         create: { key: e.key, seen: e.seen, readAt },
         update: { seen: e.seen, readAt },
       }),

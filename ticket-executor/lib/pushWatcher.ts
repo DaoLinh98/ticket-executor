@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { withAllUsers, withUser } from "@/lib/userContext";
 import { buildNotifications, notificationKey, notificationPath, type AppNotification } from "@/lib/notifications";
 import { collectNotificationSources } from "@/lib/notificationSources";
 import { pushEnabled, pushToAll } from "@/lib/push";
@@ -67,8 +68,26 @@ function title(n: AppNotification): string {
  * rather than asking the developer to wait two minutes and hope.
  */
 export async function pushTick(): Promise<{ sent: number; seeded: number }> {
-  if (!pushEnabled()) return { sent: 0, seeded: 0 };
+  const total = { sent: 0, seeded: 0 };
+  if (!pushEnabled()) return total;
+  // Only accounts with a subscribed device cost anything, each asked as itself.
+  // Awaited inside: a Prisma query is lazy and runs on `.then()`, which must happen within the context.
+  const owners = await withAllUsers(async () =>
+    await prisma.pushSubscription.findMany({ select: { userId: true }, distinct: ["userId"] }),
+  );
+  for (const { userId } of owners) {
+    try {
+      const r = await withUser(userId, pushTickForUser);
+      total.sent += r.sent;
+      total.seeded += r.seeded;
+    } catch (e) {
+      console.error(`[ticket-executor] push tick failed for user ${userId}:`, e);
+    }
+  }
+  return total;
+}
 
+async function pushTickForUser(): Promise<{ sent: number; seeded: number }> {
   // Nothing subscribed means nothing to compute. This is the normal state on a
   // machine whose owner never enabled push, and it must cost no provider calls.
   const subscribers = await prisma.pushSubscription.count();

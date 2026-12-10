@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma, requireUserId } from "@/lib/prisma";
 import { cached, DB_CACHE_PREFIX, invalidatePrefix } from "@/lib/redis";
 import {
   historyWorthy, notificationKey,
@@ -32,7 +32,7 @@ export async function recordHistory(scope: string, list: AppNotification[]): Pro
     })),
     skipDuplicates: true,
   });
-  if (count) await invalidatePrefix(`${HISTORY_CACHE_PREFIX}${scope}:`);
+  if (count) await invalidatePrefix(`${HISTORY_CACHE_PREFIX}${await requireUserId()}:${scope}:`);
 }
 
 export type HistoryPage = { items: AppNotification[]; next: string | null };
@@ -40,7 +40,7 @@ export type HistoryPage = { items: AppNotification[]; next: string | null };
 /** `before` is the opaque cursor a previous page returned: `<iso>|<key>`. */
 export async function loadHistory(scope: string, before: string | null, limit: number): Promise<HistoryPage> {
   const take = Math.min(Math.max(1, limit), HISTORY_PAGE_MAX);
-  return cached(`${HISTORY_CACHE_PREFIX}${scope}:${before ?? ""}:${take}`, HISTORY_TTL_SECONDS, async () => {
+  return cached(`${HISTORY_CACHE_PREFIX}${await requireUserId()}:${scope}:${before ?? ""}:${take}`, HISTORY_TTL_SECONDS, async () => {
     const sep = before ? before.indexOf("|") : -1;
     const cursorAt = sep > 0 ? new Date(before!.slice(0, sep)) : null;
     const cursorKey = sep > 0 ? before!.slice(sep + 1) : "";

@@ -260,3 +260,13 @@ export const fetchPlanRow = async (ticketId: string, provider: string): Promise<
 export const usePlanRow = (ticketId: string, provider: string) =>
   useQuery({ queryKey: planRowKey(ticketId, provider), queryFn: () => fetchPlanRow(ticketId, provider), enabled: !!ticketId, staleTime: 0 });
 
+
+export type AccountRow = { id: string; email: string; username: string; role: string; status: string; createdAt: string };
+export const USERS_KEY = ["admin-users"] as const;
+export const fetchUsers = async (): Promise<AccountRow[]> => {
+  const r = await fetch("/api/admin/users");
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d?.error || "Could not load users");
+  return d.users;
+};
+export const useUsers = () => useQuery({ queryKey: USERS_KEY, queryFn: fetchUsers, staleTime: 0 });

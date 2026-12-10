@@ -52,7 +52,7 @@ type Props = {
   projectOptions: string[];
   branch: string;
   cdCommand: string;
-  onOpenTerminal: () => void;
+  onOpenTerminal?: () => void;
   // CTA banner
   ctaTitle: string;
   ctaSub: string;
@@ -377,7 +377,7 @@ export default function OverviewTab({
           <h3 style={{ ...sectionHeading, flex: 1 }}>COMMAND PREVIEW</h3>
           {/* Opens on the machine hosting this app, not on the device reading
               the page — from a phone the Ask Claude tab is the equivalent. */}
-          <button
+          {onOpenTerminal && <button
             onClick={onOpenTerminal}
             disabled={rootRepoMissing}
             title={rootRepoMissing ? "Set ROOT REPO first" : "Open a terminal in the Root repo on this app's machine, with claude already running"}
@@ -387,7 +387,7 @@ export default function OverviewTab({
               <rect x="2.5" y="4" width="19" height="16" rx="2" /><path d="M7 9l3 3-3 3M13 15h4" />
             </svg>
             Open Terminal
-          </button>
+          </button>}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "8px", fontFamily: "var(--font-mono), monospace", fontSize: FONT.base, ...card({ padding: "15px 18px", radius: "12px", border: "var(--te-border)", background: COLORS.panelBgDark }) }}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}><span style={{ color: "var(--te-faint)" }}>$</span><span style={{ color: "var(--te-text-dim)" }}>{cdCommand}</span></div>

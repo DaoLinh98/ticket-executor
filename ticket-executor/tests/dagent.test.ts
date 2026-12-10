@@ -13,13 +13,14 @@ import {
   qaImplementPrompt,
   qaTriagePrompt,
   readinessPrompt,
+  recapPrompt,
   reflectPrompt,
   respondPrompt,
   reviewImplementPrompt,
   reviewTriagePrompt,
   skillSummary,
 } from "../lib/dagent/prompts";
-import { basesOf, bundleOf, checkReadiness, checkReview, deliveryOf, diffViolations, digestOf, fixBlockersOf, violationRefusals, reviewedHeadsOf, isPlanned, knowledgeDiff, planIssues, plannedFiles, prNumber, renderPlan, richToText, skillFrontMatter, skillsOf, skillUse, warningsOf } from "../lib/dagent/rules";
+import { basesOf, bundleOf, checkReadiness, checkReview, deliveryOf, diffViolations, digestOf, fixBlockersOf, violationRefusals, reviewedHeadsOf, isPlanned, strayEdits, knowledgeDiff, planIssues, plannedFiles, prNumber, renderPlan, richToText, skillFrontMatter, skillsOf, skillUse, warningsOf } from "../lib/dagent/rules";
 import { companionNote } from "../lib/repoContext";
 import { readFileSync } from "fs";
 import path from "path";
@@ -908,4 +909,35 @@ test("a brief is measured, outlined by its sections, and diffed line by line aga
     { op: "add", text: "d" },
   ]);
   assert.ok(lineDiff("same", "same").every((l) => l.op === "same"));
+});
+
+test("strayEdits restores only tracked edits outside the plan and the branch's commits", () => {
+  const z = "100644 100644 100644 aaa bbb";
+  const status = [
+    `1 .M N... ${z} ClientApp/package-lock.json`,
+    `1 .M N... ${z} src/Planned.cs`,
+    `1 M. N... ${z} src/Committed.cs`,
+    `1 .D N... ${z} docs/old file.md`,
+    `1 A. N... ${z} src/New.cs`,
+    `2 R. N... ${z} R100 src/B.cs\tsrc/A.cs`,
+    "? notes.txt",
+    `1 .M N... ${z} .te/plan.md`,
+  ].join("\n");
+  assert.deepEqual(strayEdits(status, "web", ["src/Planned.cs"], ["src/Committed.cs"]), ["ClientApp/package-lock.json", "docs/old file.md"]);
+  assert.deepEqual(strayEdits("", "web", [], []), []);
+});
+
+test("review fix: the recap brief carries each thread left unchanged with its reason and evidence", () => {
+  const threads = [
+    { ...thread("fix"), threadId: "1" },
+    { threadId: "2", file: "Dockerfile:1", comment: "use noble", decision: "reject", reason: "already on noble", evidence: "Dockerfile:1 `FROM aspnet:10.0-noble`" },
+    { threadId: "3", file: "", comment: "nice", decision: "informational", reason: "praise" },
+  ];
+  const b = recapPrompt({ ...reviewCtx({ reviewTriage: { threads } }), outcome: { to: END, reason: "done" } } as Ctx);
+  assert.match(b, /## Review threads answered without a code change/);
+  assert.match(b, /\[thread 2, reject\] Dockerfile:1 — use noble\n {3}Reason: already on noble\n {3}Evidence: Dockerfile:1 `FROM aspnet:10.0-noble`/);
+  assert.match(b, /\[thread 3, informational\][\s\S]*Evidence: none given — say it is unproven/);
+  assert.doesNotMatch(b, /\[thread 1, fix\]/);
+  assert.match(b, /one line per thread/);
+  assert.doesNotMatch(recapPrompt({ ...ctx(), outcome: { to: END, reason: "done" } } as Ctx), /Review threads answered/);
 });

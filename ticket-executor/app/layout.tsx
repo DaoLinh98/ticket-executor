@@ -8,6 +8,7 @@ import QueryProvider from "./QueryProvider";
 import ThemeProvider, { THEME_INIT_SCRIPT } from "./ThemeProvider";
 import { MotionProvider } from "./Motion";
 import Tooltip from "./Tooltip";
+import { currentUser } from "@/lib/auth";
 import { getOrCreateSetting } from "@/lib/settings";
 
 const barlowCondensed = Barlow_Condensed({
@@ -59,11 +60,12 @@ export const dynamic = "force-dynamic";
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const row = await getOrCreateSetting();
+  // Settings are per user; /login has no user yet and shows the defaults.
+  const row = (await currentUser()) ? await getOrCreateSetting() : null;
   const settings = {
-    animatedBackground: row.animatedBackground,
-    clickEffects: row.clickEffects,
-    ringAnimation: row.ringAnimation,
+    animatedBackground: row?.animatedBackground ?? true,
+    clickEffects: row?.clickEffects ?? true,
+    ringAnimation: row?.ringAnimation ?? true,
   };
   return (
     // Browser extensions add their own classes to this element — an

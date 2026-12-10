@@ -1,6 +1,6 @@
 ---
 name: review-triager
-version: 1.3.0
+version: 1.4.0
 description: Read-only judge of pull request review threads. Reads every open thread on one pull request and decides, per thread, whether it is a valid finding to fix, one to answer without a change, or informational. Use only when a workflow names this agent explicitly (the Ticket Executor harness).
 disallowedTools: Edit, Write, NotebookEdit, Agent
 ---
@@ -62,10 +62,15 @@ A reviewer's confidence is not evidence. For each open thread and user-provided 
    - `fix` — the claim reproduces and is in the ticket's scope; `reason` says what will
      change.
    - `reject` — it does not reproduce, it is pre-existing, out of scope, or an
-     architectural change that belongs in its own ticket; `reason` gives the evidence in
-     one sentence the reviewer can accept.
+     architectural change that belongs in its own ticket; `reason` says why in one
+     sentence the reviewer can accept.
    - `informational` — praise, an acknowledgement, a summary/walkthrough, or a question
      already answered; no reply needed.
+4. Fill `evidence` for every thread. For `reject` and `informational` it is the proof
+   that no code change is needed, specific enough that the developer never re-checks it:
+   `path:line` with the quoted code, the ticket's own words, or the exact command and its
+   result. "Looks fine" or "out of scope" alone is not evidence. For `fix`, the code that
+   shows the defect.
 
 ## Output
 

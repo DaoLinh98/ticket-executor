@@ -96,6 +96,20 @@ const NAV: NavItem[] = [
   },
 ];
 
+// Shown to admins only (the layout passes `isAdmin`), after the static entries.
+const USERS_NAV: NavItem = {
+  href: "/users",
+  label: "Users",
+  desktopOnly: true,
+  icon: (
+    <>
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+    </>
+  ),
+};
+
 // A label that fades and narrows instead of unmounting, so the rail's width
 // transition has something to reveal rather than text that vanishes on the
 // first frame. `inert`-style: invisible and unclickable once collapsed.
@@ -108,11 +122,9 @@ function collapseFade(collapsed: boolean, maxWidth: number, vertical = false): C
   };
 }
 
-// `authEnabled` comes from the layout, which reads the gate on the server. When
-// the shared password is unset there is no session to end, so the Log out
-// control is hidden rather than left to bounce off a login page that redirects
-// straight back.
-export default function Sidebar({ authEnabled = true }: { authEnabled?: boolean }) {
+// `isAdmin` comes from the layout, which reads the session on the server; it adds the
+// Users (account approval) entry.
+export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname();
   const { fireBoltFromEvent } = useBoltsContext();
   const { theme, toggle: toggleTheme } = useTheme();
@@ -226,7 +238,7 @@ export default function Sidebar({ authEnabled = true }: { authEnabled?: boolean 
 
       {/* Nav */}
       <nav style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-        {NAV.filter((item) => !(item.desktopOnly && isMobile)).map((item) => {
+        {[...NAV, ...(isAdmin ? [USERS_NAV] : [])].filter((item) => !(item.desktopOnly && isMobile)).map((item) => {
           const active = isActive(item.href);
           const baseStyle: CSSProperties = {
             display: "flex",
@@ -305,7 +317,7 @@ export default function Sidebar({ authEnabled = true }: { authEnabled?: boolean 
       </button>
 
       {/* Logout */}
-      {authEnabled && <button
+      <button
         onClick={async (e) => {
           fireBoltFromEvent(e);
           await fetch("/api/auth/logout", { method: "POST" }).catch(() => { });
@@ -335,7 +347,7 @@ export default function Sidebar({ authEnabled = true }: { authEnabled?: boolean 
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" />
         </svg>
         <span style={collapseFade(railCollapsed, 160)}>Log out</span>
-      </button>}
+      </button>
       </aside>
     </>
   );

@@ -27,6 +27,7 @@ import {
   setPlanStatus,
   setTicketUnblocked,
   retryPlannedNow,
+  runPlannedNow,
   startReviewRun,
   tickNow,
 } from "@/lib/executionStore";
@@ -212,6 +213,15 @@ export async function PUT(req: Request) {
   if (typeof body.retry === "string" && body.retry) {
     const outcome = await retryPlannedNow(body.retry);
     const item = await prisma.plannedTicket.findUnique({ where: { id: body.retry } });
+    return NextResponse.json(
+      { outcome, plan: item ? await planById(item.planId) : null },
+      outcome.ok ? undefined : { status: 400 }
+    );
+  }
+  // Run a ticket the developer selected: started now, ahead of the queue, a pending row is not requeued.
+  if (typeof body.run === "string" && body.run) {
+    const outcome = await runPlannedNow(body.run);
+    const item = await prisma.plannedTicket.findUnique({ where: { id: body.run } });
     return NextResponse.json(
       { outcome, plan: item ? await planById(item.planId) : null },
       outcome.ok ? undefined : { status: 400 }

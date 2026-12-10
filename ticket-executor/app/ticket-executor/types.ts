@@ -24,6 +24,8 @@ export type SettingsView = {
    *  leaves whatever git identity the machine already has untouched. */
   gitUserName: string;
   gitUserEmail: string;
+  /** The signed-in user is an admin (the host terminal is theirs alone). */
+  isAdmin: boolean;
 };
 
 // The detail-pane tabs.

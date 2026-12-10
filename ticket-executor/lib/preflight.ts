@@ -87,7 +87,9 @@ function run(
       timeout: opts?.timeout ?? 5000,
       encoding: "utf8",
       windowsHide: true,
-      shell: process.platform === "win32", // .cmd shims (claude, npm) need a shell on Windows
+      // .cmd shims (claude, npm) need a shell on Windows; git is a real exe, and a shell
+      // would split a spaced path ("Form Manager") in the unescaped arguments.
+      shell: process.platform === "win32" && cmd !== "git",
     });
     const out = (r.stdout ?? "").trim();
     const err = (r.stderr ?? "").trim();
@@ -268,7 +270,7 @@ async function connectionChecks(deep: boolean): Promise<Check[]> {
   let pat = "";
 
   try {
-    const setting = await prisma.setting.findUnique({ where: { id: "default" } });
+    const setting = await prisma.setting.findFirst();
     provider = normalizeProvider(setting?.provider ?? process.env.TICKET_PROVIDER);
     const cred = await resolveCredential(provider);
     org = cred.org.trim();
@@ -393,7 +395,7 @@ async function agentAccessChecks(deep: boolean): Promise<{ checks: Check[]; prob
   let org = "";
   let pat = "";
   try {
-    const setting = await prisma.setting.findUnique({ where: { id: "default" } });
+    const setting = await prisma.setting.findFirst();
     provider = normalizeProvider(setting?.provider ?? process.env.TICKET_PROVIDER);
     manageMcp = setting?.manageMcp ?? true;
     const cred = await resolveCredential(provider);
@@ -650,7 +652,7 @@ export async function validateAgentAccess(
   let org = "";
   let pat = "";
   try {
-    const setting = await prisma.setting.findUnique({ where: { id: "default" } });
+    const setting = await prisma.setting.findFirst();
     manageMcp = setting?.manageMcp ?? true;
     const cred = await resolveCredential(provider);
     org = cred.org.trim();

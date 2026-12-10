@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { validateRootRepo } from "@/lib/preflight";
-import { prisma } from "@/lib/prisma";
+import { prisma, requireUserId } from "@/lib/prisma";
 import { resolveCredential } from "@/lib/providerCredentials";
 import { getOrCreateSetting } from "@/lib/settings";
 import { normalizeProvider } from "@/lib/tickets";
@@ -26,9 +26,7 @@ export async function GET(req: Request) {
   const project = clean(params.get("project") ?? "");
   if (!project) return NextResponse.json({ rootRepo: null });
   const { provider, org } = await scope(params.get("provider") ?? "");
-  const row = await prisma.rootRepoProjectMap.findUnique({
-    where: { provider_org_project: { provider, org, project } },
-  });
+  const row = await prisma.rootRepoProjectMap.findFirst({ where: { provider, org, project } });
   return NextResponse.json({ rootRepo: row?.rootRepo ?? null });
 }
 
@@ -44,7 +42,7 @@ export async function POST(req: Request) {
   if (!valid.ok) return NextResponse.json({ error: valid.error }, { status: 400 });
   const { provider, org } = await scope(typeof body.provider === "string" ? body.provider : "");
   await prisma.rootRepoProjectMap.upsert({
-    where: { provider_org_project: { provider, org, project } },
+    where: { userId_provider_org_project: { userId: await requireUserId(), provider, org, project } },
     create: { provider, org, project, rootRepo },
     update: { rootRepo },
   });

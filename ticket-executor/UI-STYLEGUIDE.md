@@ -32,7 +32,7 @@ Read this file and skim `lib/ui.ts` before editing UI.
 - **Light / dark:** `:root` is dark; `:root[data-theme="light"]` re-declares the same tokens (`ThemeProvider`, localStorage `te-theme`, OS
   preference when unset; head script stamps it pre-paint). **A new token needs a value in both blocks.** Never a raw
   `rgba(255,255,255,…)` or hex for a surface/text — use `--te-wash`, `--te-hairline`, `--te-accent-wash`, `--te-danger-text`,
-  `--te-shadow-deep`. The three.js backdrop is dark-only: it does not render in light.
+  `--te-shadow-deep`. The three.js backdrop is dark-only: it does not render in light (`/login` keeps a fixed dark stage in both themes so the Reactor core stays bright; the card still follows the theme).
 
 ## 3. Need → use
 
@@ -107,6 +107,7 @@ layout gap with it (`Reveal gap`), so neighbours slide instead of jumping. No ac
   | `te-plan-table` | rows reflow into stacked cards via `data-label` |
   | `te-modal-shell` | full screen with safe-area padding |
   | `te-mobile-hide` | drops decorative chrome |
+  | `te-login-grid` | login card + hero become one centred column |
 
 - Tap targets ≥ 40px; nothing essential behind `:hover`.
 - `var(--te-app-h)`, never `100vh`; respect `env(safe-area-inset-*)`.

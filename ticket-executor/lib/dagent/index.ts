@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { quotaRate } from "../claudeQuota";
-import { prisma } from "../prisma";
+import { prisma, requireUserId } from "../prisma";
 import { cached, DB_CACHE_PREFIX } from "../redis";
 import { isDriving, liveLogs, reconcileOrphans } from "./engine";
 import { flowOf } from "./graph";
@@ -44,7 +44,7 @@ export async function getRunView(id: string): Promise<RunView | null> {
  *  read around the turn. Short-cached: it moves slowly and every open run view asks. Null on any failure. */
 async function quotaRateNow() {
   try {
-    return await cached(`${DB_CACHE_PREFIX}quota-rate`, 300, async () => {
+    return await cached(`${DB_CACHE_PREFIX}quota-rate:${await requireUserId()}`, 300, async () => {
       const rows = await prisma.dagentStep.findMany({
         where: { costUsd: { gte: 0.2 }, quotaStart: { not: Prisma.DbNull }, quotaEnd: { not: Prisma.DbNull } },
         orderBy: { startedAt: "desc" },
@@ -72,7 +72,7 @@ async function trackerFacts(row: { provider: string; ticketId: string; prUrl: st
 /** One numbered page of Run History, newest first, with the filter's total. Keyed by the list fingerprint, so a changed run is never served stale. */
 export async function listRunHistory(filter: HistoryFilter): Promise<HistoryPage> {
   await reconcileOrphans();
-  const key = `${DB_CACHE_PREFIX}runHistory:${await listFingerprint()}:${JSON.stringify(filter)}`;
+  const key = `${DB_CACHE_PREFIX}runHistory:${await requireUserId()}:${await listFingerprint()}:${JSON.stringify(filter)}`;
   return cached(key, 15, async () => {
     const where = historyWhere(filter);
     const total = await prisma.dagentRun.count({ where });

@@ -1,5 +1,5 @@
 import type { PlannedTicket } from "@prisma/client";
-import { prisma } from "../prisma";
+import { prisma, requireUserId } from "../prisma";
 import { resolveCredential } from "../providerCredentials";
 import { cached, DB_CACHE_PREFIX } from "../redis";
 
@@ -32,7 +32,7 @@ export async function planRowFor(provider: string, ticketId: string): Promise<Pl
     prisma.sprintPlan.aggregate({ where: plans, _count: true, _max: { updatedAt: true } }),
   ]);
   const stamp = [items._count, items._max.updatedAt?.getTime() ?? 0, heads._count, heads._max.updatedAt?.getTime() ?? 0].join("|");
-  return cached(`${DB_CACHE_PREFIX}planRow:${provider}:${org}:${identity.email}:${ticketId}:${stamp}`, 30, async () => {
+  return cached(`${DB_CACHE_PREFIX}planRow:${await requireUserId()}:${provider}:${org}:${identity.email}:${ticketId}:${stamp}`, 30, async () => {
     const row = await prisma.plannedTicket.findFirst({
       where: { ticketId, untracked: false, plan: plans },
       orderBy: { plan: { updatedAt: "desc" } },

@@ -31,7 +31,7 @@ const DEFAULTS: SettingsView = {
   animatedBackground: true, clickEffects: true, ringAnimation: true,
   scope: "team", personalAccount: "", concurrentRuns: 2,
   manageMcp: true, hoursPerStoryPoint: 6,
-  gitUserName: "", gitUserEmail: "",
+  gitUserName: "", gitUserEmail: "", isAdmin: false,
 };
 
 // The page is four panes, not one scroll.

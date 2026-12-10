@@ -32,7 +32,7 @@ export {
   RELEASE_STATUS,
   type ReleaseOutcome,
 } from "./execution/release";
-export { loadTickPreview, retryPlannedNow, startReviewRun, startScheduler, tickNow, type TickReport } from "./execution/scheduler";
+export { loadTickPreview, retryPlannedNow, runPlannedNow, startReviewRun, startScheduler, tickNow, type TickReport } from "./execution/scheduler";
 export type { TickPreviewResult } from "./execution/tickPreview";
 export { moveToQa, QA_STATUS } from "./execution/lifecycle";
 export { analyzeCase, approveFix, dismissCase, lastClosedCases, listCases, postCaseReply } from "./execution/qaFollowUp";

@@ -331,6 +331,7 @@ input:not([type=checkbox]):not([type=radio]):focus,textarea:focus{--te-field-bg:
 @keyframes fireFlow{to{background-position:300% 0;}}
 @keyframes fireFlicker{0%,100%{filter:drop-shadow(0 0 6px rgba(251,114,80,.6)) drop-shadow(0 0 16px rgba(251,114,80,.28));}50%{filter:drop-shadow(0 0 11px rgba(255,181,71,.8)) drop-shadow(0 0 26px rgba(251,114,80,.45));}}
 @keyframes subtitleFlow{to{background-position:220% 0;}}
+@keyframes loginFloat{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-14px) rotate(3deg);}}
 @keyframes boltFlicker{0%{opacity:0;}5%{opacity:1;}11%{opacity:.15;}17%{opacity:1;}24%{opacity:.2;}33%{opacity:.85;}46%{opacity:.1;}60%{opacity:.5;}100%{opacity:0;}}
 @keyframes boltFlash{0%{opacity:0;}6%{opacity:.5;}18%{opacity:.08;}26%{opacity:.3;}100%{opacity:0;}}
 @property --angle{syntax:'<angle>';initial-value:0deg;inherits:false;}
@@ -608,6 +609,7 @@ button:disabled{cursor:not-allowed;}
   /* iOS zooms the page when a focused field is under 16px. Sizes come from FONT
      everywhere else; this is the one place the platform overrules the scale. */
   input, textarea, select { font-size: 16px !important; }
+  .te-login-grid { grid-template-columns: minmax(0, 1fr) !important; justify-items: center; }
 
   /* ---- shell ---------------------------------------------------------- */
   /* The nav rail becomes an off-canvas drawer: on a 390px viewport a 272px

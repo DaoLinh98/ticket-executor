@@ -1,65 +1,127 @@
-// Minimal shared-password auth gate (POC — no user accounts).
-//
-// A single shared password lives in `APP_ACCESS_PASSWORD`. On login we set an
-// httpOnly cookie whose value is HMAC-SHA256(password, "authenticated") in hex;
-// the Proxy (middleware) recomputes the same HMAC and constant-time-compares it
-// to the cookie to authenticate a request — no server-side session store needed.
-//
-// This file is imported by both the Proxy and Route Handlers, so it must be
-// runtime-agnostic: it uses only Web Crypto (`crypto.subtle`), which is a global
-// in both the Node.js and Edge runtimes. Never log or return the password itself.
+// Account sessions. A login creates a `Session` row and hands the browser the
+// raw token in an httpOnly cookie; only the token's hash is stored. Used by the
+// Proxy and by Route Handlers, both Node runtime, so it may use Prisma.
+
+import { cookies } from "next/headers";
+import type { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { hashToken, newToken } from "@/lib/authCore";
+import { sendMail } from "@/lib/mailer";
+import { withAllUsers } from "@/lib/userContext";
 
 export const AUTH_COOKIE = "te_session";
 export const REMEMBER_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
-const PAYLOAD = "authenticated";
+const SHORT_SESSION_MS = 1000 * 60 * 60 * 24; // without "remember me": 1 day, cookie dies with the browser
 
-function password(): string {
-  return process.env.APP_ACCESS_PASSWORD ?? "";
+export type SessionUser = { id: string; email: string; username: string; role: string };
+
+// Creates the session and sets the cookie on `res`.
+export async function startSession(res: NextResponse, userId: string, remember: boolean): Promise<void> {
+  const token = newToken();
+  const ttlMs = remember ? REMEMBER_MAX_AGE * 1000 : SHORT_SESSION_MS;
+  await prisma.session.create({
+    data: { userId, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + ttlMs) },
+  });
+  res.cookies.set({
+    name: AUTH_COOKIE,
+    value: token,
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    ...(remember ? { maxAge: REMEMBER_MAX_AGE } : {}),
+  });
 }
 
-// When no password is configured, auth is disabled so local dev works without
-// the env var. Documented behaviour — see issue #31 / .env.example.
-export function authDisabled(): boolean {
-  return password().trim().length === 0;
+// A scoped query resolves its user from the cookie, so one page load would look the session up
+// dozens of times. Memoised per token for a few seconds — never across tokens.
+const TOKEN_MEMO_MS = 5_000;
+const tokenMemo = new Map<string, { user: SessionUser | null; until: number }>();
+
+export async function endSession(token: string | undefined): Promise<void> {
+  if (token) tokenMemo.delete(token);
+  if (token) await prisma.session.deleteMany({ where: { tokenHash: hashToken(token) } });
 }
 
-function toHex(buf: ArrayBuffer): string {
-  return Array.from(new Uint8Array(buf))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+// The signed-in, active user behind a cookie value — null for anything else.
+export async function userForToken(token: string | undefined | null): Promise<SessionUser | null> {
+  if (!token) return null;
+  const hit = tokenMemo.get(token);
+  if (hit && hit.until > Date.now()) return hit.user;
+  const user = await lookupUser(token);
+  if (tokenMemo.size > 500) tokenMemo.clear();
+  tokenMemo.set(token, { user, until: Date.now() + TOKEN_MEMO_MS });
+  return user;
 }
 
-// The cookie value: HMAC-SHA256(APP_ACCESS_PASSWORD, "authenticated") as hex.
-export async function sessionToken(): Promise<string> {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(password()),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
+async function lookupUser(token: string): Promise<SessionUser | null> {
+  const session = await prisma.session.findUnique({
+    where: { tokenHash: hashToken(token) },
+    include: { user: true },
+  });
+  if (!session) return null;
+  if (session.expiresAt.getTime() < Date.now()) {
+    await prisma.session.deleteMany({ where: { id: session.id } });
+    return null;
+  }
+  if (session.user.status !== "active") return null;
+  const { id, email, username, role } = session.user;
+  return { id, email, username, role };
+}
+
+// For Server Components and Route Handlers.
+export async function currentUser(): Promise<SessionUser | null> {
+  return userForToken((await cookies()).get(AUTH_COOKIE)?.value);
+}
+
+const VERIFY_TTL_MS = 1000 * 60 * 60 * 24;
+
+// Origin the emailed links point at: APP_BASE_URL when set (needed behind a
+// tunnel/proxy, where the request's own origin is the internal one).
+export function appOrigin(req: Request): string {
+  return (process.env.APP_BASE_URL || new URL(req.url).origin).replace(/\/+$/, "");
+}
+
+// Replaces any outstanding verification token with a fresh one and emails the link.
+export async function sendVerificationEmail(user: { id: string; email: string }, origin: string): Promise<void> {
+  const token = newToken();
+  await prisma.$transaction([
+    prisma.emailVerificationToken.deleteMany({ where: { userId: user.id } }),
+    prisma.emailVerificationToken.create({
+      data: { userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + VERIFY_TTL_MS) },
+    }),
+  ]);
+  await sendMail(
+    user.email,
+    "Verify your D-Agent account",
+    `Confirm your email to finish creating your D-Agent account:\n\n${origin}/api/auth/verify?token=${token}\n\nThe link is valid for 24 hours. If you did not sign up, ignore this email.`,
   );
-  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(PAYLOAD));
-  return toHex(sig);
 }
 
-// Length-safe, constant-time-ish comparison of two hex strings.
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-// True when the cookie value is a valid session token for the current password.
-export async function isValidToken(value: string | undefined | null): Promise<boolean> {
-  if (!value) return false;
-  return timingSafeEqual(value, await sessionToken());
-}
-
-// Verify a submitted login password against the configured one.
-export function passwordMatches(submitted: string): boolean {
-  const expected = password();
-  if (!expected) return false;
-  return timingSafeEqual(submitted, expected);
+// Rows written before accounts existed carry no owner (`userId` ""). The first
+// admin to sign in takes them over, so the work already in the database is not
+// stranded. Safe to repeat; a table where the admin already has a clashing row
+// (a unique key) keeps the unowned one untouched.
+export async function claimLegacyRows(userId: string): Promise<void> {
+  const own = { where: { userId: "" }, data: { userId } };
+  const claims = [
+    () => prisma.setting.updateMany(own),
+    () => prisma.providerCredential.updateMany(own),
+    () => prisma.claudeCredential.updateMany(own),
+    () => prisma.savedOption.updateMany(own),
+    () => prisma.rootRepoProjectMap.updateMany(own),
+    () => prisma.ticketPullRequest.updateMany(own),
+    () => prisma.sprintPlan.updateMany(own),
+    () => prisma.automationEvent.updateMany(own),
+    () => prisma.pushSubscription.updateMany(own),
+    () => prisma.pushDelivery.updateMany(own),
+    () => prisma.notificationRead.updateMany(own),
+    () => prisma.reportDraft.updateMany(own),
+    () => prisma.notificationHistory.updateMany(own),
+    () => prisma.qaCase.updateMany(own),
+    () => prisma.dagentRun.updateMany(own),
+  ];
+  await withAllUsers(async () => {
+    for (const claim of claims) await claim().catch(() => {});
+  });
 }

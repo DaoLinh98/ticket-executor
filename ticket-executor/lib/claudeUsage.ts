@@ -45,5 +45,5 @@ async function quotaOf(account: ClaudeAccount): Promise<Quota | null> {
 /** The account a turn would run as now, and its quota (null when it cannot be read). */
 export async function currentQuota(): Promise<{ account: string; quota: Quota | null }> {
   const account = await firstClaudeAccount();
-  return { account: account.label, quota: await quotaOf(account) };
+  return account ? { account: account.label, quota: await quotaOf(account) } : { account: "", quota: null };
 }

@@ -113,8 +113,8 @@ export async function connectionCredential(id: string): Promise<ResolvedCredenti
 }
 
 export async function reviewersFor(provider: string, org: string): Promise<string[]> {
-  const row = await prisma.providerCredential.findUnique({
-    where: { provider_org: { provider, org } },
+  const row = await prisma.providerCredential.findFirst({
+    where: { provider, org },
     select: { reviewers: true },
   });
   return row?.reviewers ?? [];
@@ -165,8 +165,8 @@ export async function saveConnection(input: {
     const row = await prisma.providerCredential.update({ where: { id: input.id }, data });
     return view(row);
   }
-  const existing = await prisma.providerCredential.findUnique({
-    where: { provider_org: { provider: input.provider, org: input.org } },
+  const existing = await prisma.providerCredential.findFirst({
+    where: { provider: input.provider, org: input.org },
   });
   if (existing) {
     const row = await prisma.providerCredential.update({ where: { id: existing.id }, data });

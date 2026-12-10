@@ -1,5 +1,5 @@
 import { hasIdentity, isMine, isSamePerson } from "../identity";
-import { prisma } from "../prisma";
+import { prisma, requireUserId } from "../prisma";
 import { resolveCredential } from "../providerCredentials";
 import { getOrCreateSetting } from "../settings";
 import { commentsSince, pendingActionFor, stageOf, type PendingAction, type Stage } from "../ticketLifecycle";
@@ -121,7 +121,7 @@ export async function rolloverPlans(now = new Date()): Promise<number> {
     };
     const key = { provider: plan.provider, org: plan.org, project: "", sprint: cycle.sprint, identityEmail: plan.identityEmail };
     const next = await prisma.sprintPlan.upsert({
-      where: { provider_org_project_sprint_identityEmail: key },
+      where: { userId_provider_org_project_sprint_identityEmail: { userId: await requireUserId(), ...key } },
       create: { ...key, ...carried },
       update: carried,
     });

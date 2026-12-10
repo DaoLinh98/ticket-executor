@@ -322,9 +322,15 @@ export const REVIEW_TRIAGE_OUTPUT = {
             enum: ["fix", "reject", "informational"],
             description: "fix: a valid finding this run changes code for. reject: invalid, out of scope or architectural — answered, not changed. informational: needs no reply.",
           },
-          reason: { type: "string", description: "Why, in one sentence. For fix: what will change." },
+          reason: { type: "string", description: "Why, in one sentence. For fix: what will change. For reject / informational: why no code change is needed." },
+          evidence: {
+            type: "string",
+            description:
+              "What settles the decision, specific enough that the developer need not re-check it: `path:line` with the quoted code, the ticket's own words, " +
+              "or the command run and its result. Required in full for reject and informational; for fix, the code that shows the defect.",
+          },
         },
-        required: ["threadId", "file", "comment", "decision", "reason"],
+        required: ["threadId", "file", "comment", "decision", "reason", "evidence"],
         additionalProperties: false,
       },
     },
@@ -418,6 +424,8 @@ export const RECAP_OUTPUT = {
             ...STRINGS,
             description:
               "One to five lines, at most 200 characters each, in English. One fact per line, written for a developer who read nothing else. " +
+              "Exception — a review-fix run's `ask` section: one line per review thread, as many as there are, and a thread left without a code change " +
+              "may run to 400 characters to carry its reason and evidence. " +
               "Lead with the thing that matters; never restate the section title; never say a node's name.",
           },
           bulletsVi: { ...STRINGS, description: "The same lines in Vietnamese, one for one and in the same order. Keep identifiers, file paths, branch names, numbers and URLs as they are." },

@@ -4,7 +4,8 @@ import path from "path";
 import type { Prisma } from "@prisma/client";
 import { removeRunMcpConfig, resolveMcp, writeRunMcpConfig } from "../mcp";
 import { validateAgentAccess, validateRootRepo } from "../preflight";
-import { prisma } from "../prisma";
+import { prisma, requireUserId } from "../prisma";
+import { withAllUsers, withUser } from "../userContext";
 import { resolveCredential } from "../providerCredentials";
 import { runWithClaudeAccounts } from "../claudeAccounts";
 import type { Quota } from "../claudeQuota";
@@ -83,7 +84,7 @@ function stepStatus(node: Node, r: NodeResult): string {
 async function execAgent(live: Live, node: AgentNode): Promise<NodeResult> {
   let mcpConfigPath = "";
   try {
-    const [setting, cred] = await Promise.all([prisma.setting.findUnique({ where: { id: "default" } }), resolveCredential(live.ctx.provider)]);
+    const [setting, cred] = await Promise.all([prisma.setting.findFirst(), resolveCredential(live.ctx.provider)]);
     const decision = await resolveMcp({ provider: live.ctx.provider, org: cred.org, pat: cred.pat, manageMcp: setting?.manageMcp ?? true, cwd: live.ctx.cwd });
     mcpConfigPath = writeRunMcpConfig(`dagent-${live.id}`, decision);
     live.logs.push({ t: Date.now(), lvl: decision.blocker ? "WARN" : "INFO", text: `MCP: ${decision.blocker || decision.detail}` });
@@ -447,7 +448,7 @@ export async function startRun(input: StartInput): Promise<StartResult> {
   });
   if (problems.length) return { ok: false, error: problems.join(" "), status: 400, gates };
 
-  const setting = await prisma.setting.findUnique({ where: { id: "default" } });
+  const setting = await prisma.setting.findFirst();
   const { org } = await resolveCredential(provider);
   let seeded: Awaited<ReturnType<typeof retrySeed>> | null = null;
   let row;
@@ -525,7 +526,7 @@ export async function startRun(input: StartInput): Promise<StartResult> {
     knowledgeAtStart: row.knowledgeAtStart,
   };
   LIVE.set(row.id, live);
-  void drive(live, graph.entry);
+  void withUser(row.userId, () => drive(live, graph.entry));
   return { ok: true, runId: row.id };
 }
 
@@ -533,7 +534,8 @@ async function rehydrate(id: string): Promise<Live | null> {
   const row = await prisma.dagentRun.findUnique({ where: { id } });
   const graph = row ? graphById(row.graphId) : null;
   if (!row || !graph) return null;
-  const setting = await prisma.setting.findUnique({ where: { id: "default" } });
+  // The row's owner, not the caller: boot-time reconciliation reads every user's runs.
+  const setting = await withUser(row.userId, async () => await prisma.setting.findFirst());
   return {
     id,
     graph,
@@ -600,13 +602,19 @@ export async function resumeRun(id: string, action: ResumeAction, answer = ""): 
   if (action === "recheck-readiness" && row.waitReason === "needs-input") {
     if (answer.trim()) live.ctx.answer = answer.trim();
     LIVE.set(id, live);
-    void drive(live, "readiness");
+    const userId = await requireUserId();
+    void withUser(userId, () => drive(live, "readiness"));
     return { ok: true };
   }
   return { ok: false, error: `"${action}" does not apply to a run waiting on ${row.waitReason}.` };
 }
 
 export async function reconcileOrphans(): Promise<void> {
+  // Spans accounts: a run not held by this process is failed whoever owns it.
+  return withAllUsers(reconcileAllOrphans);
+}
+
+async function reconcileAllOrphans(): Promise<void> {
   const rows = await prisma.dagentRun.findMany({ where: { state: "running" }, select: { id: true } });
   for (const r of rows) {
     if (LIVE.has(r.id)) continue;
