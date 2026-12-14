@@ -2,9 +2,9 @@
 // strongest model; the bulk of the token spend (implement, fix) a mid one; mechanical steps whose result a check
 // re-verifies (publish → verifyPublish) the cheapest. Aliases resolve to the newest model of the family in the CLI.
 // A step missing here runs on the model and effort chosen for the run.
-export type StepTurn = { model: string; effort?: string };
+type StepTurn = { model: string; effort?: string };
 
-export const STEP_MODELS: Record<string, StepTurn> = {
+const STEP_MODELS: Record<string, StepTurn> = {
   readiness: { model: "opus", effort: "medium" },
   plan: { model: "opus", effort: "high" },
   implement: { model: "sonnet" },
@@ -21,7 +21,7 @@ export const STEP_MODELS: Record<string, StepTurn> = {
 };
 
 /** From this fix attempt on, the same blockers have survived Sonnet twice — escalate. */
-export const FIX_ESCALATES_AT = 3;
+const FIX_ESCALATES_AT = 3;
 
 export function turnFor(nodeId: string, visits: Record<string, number>, run: { model: string; effort: string }): { model: string; effort: string } {
   const step = STEP_MODELS[nodeId];

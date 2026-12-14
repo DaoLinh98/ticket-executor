@@ -5,7 +5,7 @@
 import { prisma } from "../prisma";
 import { runOutcomes } from "../dagent";
 
-export const REVIEW_ACK = "review-acknowledged";
+const REVIEW_ACK = "review-acknowledged";
 
 export type RunNeedingReview = { plannedTicketId: string; ticketId: string; runId: string; reason: string };
 

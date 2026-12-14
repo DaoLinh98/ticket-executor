@@ -668,9 +668,9 @@ export function qaImplementPrompt(c: Ctx): string {
   );
 }
 
-export type PublishTarget = { repo: string; cwd: string; branch: string; base: string };
+type PublishTarget = { repo: string; cwd: string; branch: string; base: string };
 
-export function publishTargets(c: Ctx): PublishTarget[] {
+function publishTargets(c: Ctx): PublishTarget[] {
   const rows = Array.isArray(c.channels.diffGuard?.changed) ? (c.channels.diffGuard.changed as { repo: string; branch: string }[]) : [];
   const cwdOf = (name: string) => (name === rootName(c) ? c.cwd : c.companions.find((m) => m.name === name)?.cwd ?? "");
   const bases = basesOf(c);
@@ -702,7 +702,7 @@ const PR_BODY_LIMIT: Record<string, number> = { "azure-devops": 4000 };
 const COMPANION_RESERVE = 160;
 
 /** The room `prBody()` may fill for this run: the provider's limit, less what the publisher adds after it. */
-export function prBodyLimit(c: Ctx): number {
+function prBodyLimit(c: Ctx): number {
   const limit = PR_BODY_LIMIT[c.provider];
   if (!limit) return Infinity;
   const extra = Math.max(0, publishTargets(c).length - 1);

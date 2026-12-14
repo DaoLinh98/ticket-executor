@@ -3,7 +3,7 @@ import { prisma } from "../prisma";
 import type { Quota } from "../claudeQuota";
 import type { Ctx, LogEntry, NodeResult, Refusal } from "./types";
 
-export type RunPatch = {
+type RunPatch = {
   state?: string;
   waitReason?: string;
   currentNodeId?: string;

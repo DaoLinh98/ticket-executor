@@ -11,7 +11,7 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 
-export type UserContext = { userId: string } | { all: true };
+type UserContext = { userId: string } | { all: true };
 
 const g = globalThis as unknown as { __teUserContext?: AsyncLocalStorage<UserContext> };
 export const userContext = (g.__teUserContext ??= new AsyncLocalStorage<UserContext>());

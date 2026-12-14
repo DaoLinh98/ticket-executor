@@ -25,7 +25,7 @@ export type HistoryRunRow = {
   endedAt: Date | null;
 };
 
-export type StepTotal = { runId: string; nodeId: string; count: number; costUsd: number; tokens: number };
+type StepTotal = { runId: string; nodeId: string; count: number; costUsd: number; tokens: number };
 
 /** Reads the filter from a URL; unknown values are dropped, never guessed. */
 export function parseHistoryFilter(params: URLSearchParams): HistoryFilter {

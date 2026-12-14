@@ -8,7 +8,7 @@
 
 import { parseLimitReset } from "./execution/claudeCli";
 
-export type ParsedCredential = { token: string; expiresAt: Date | null };
+type ParsedCredential = { token: string; expiresAt: Date | null };
 
 /**
  * A token as the developer pastes it: either the bare OAuth token printed by
@@ -37,7 +37,7 @@ export function parseCredentialInput(raw: string): ParsedCredential | { error: s
   return { token: text, expiresAt: null };
 }
 
-export type CredentialState = {
+type CredentialState = {
   enabled: boolean;
   priority: number;
   createdAt: Date;
@@ -70,7 +70,7 @@ const AUTH_TEXT =
 /** Fallback when the CLI says "limit" but names no reset time. */
 export const LIMIT_FALLBACK_MS = 60 * 60_000;
 
-export type TurnFailure = { kind: "limit"; until: Date } | { kind: "auth" } | { kind: "other" };
+type TurnFailure = { kind: "limit"; until: Date } | { kind: "auth" } | { kind: "other" };
 
 /** Why a failed turn failed, as far as account switching cares. */
 export function classifyFailure(message: string, now = new Date()): TurnFailure {

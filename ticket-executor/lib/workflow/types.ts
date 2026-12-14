@@ -30,7 +30,7 @@ export type NodeStatus =
 
 export type Refusal = { source: string; file?: string; issue: string; evidence?: string; expected?: string };
 
-export type PullRequestRef = {
+type PullRequestRef = {
   repo: string;
   number: number;
   url: string;
@@ -131,7 +131,7 @@ export type NodeOutput =
   | { node: "recap"; headline: string; headlineVi: string; sections: RecapSection[] };
 
 /** One part of the run's story, written in both languages in the same turn so the VIE toggle never calls out. */
-export type RecapSection = { key: string; title: string; titleVi: string; bullets: string[]; bulletsVi: string[] };
+type RecapSection = { key: string; title: string; titleVi: string; bullets: string[]; bulletsVi: string[] };
 
 /** How one step dealt with one skill: the picker `picked` it; a later role was told to follow it and `read` its
  *  SKILL.md, or left it `unread`; or the step `opened` a skill nobody assigned it. */
@@ -169,13 +169,13 @@ export type Transition = { seq: number; fromNode: string; toNode: string; reason
 
 export type RunState = "preparing" | "running" | "waiting" | "succeeded" | "failed" | "cancelled";
 
-export type WaitReason = "needs-input" | "needs-review" | "rate-limited";
+type WaitReason = "needs-input" | "needs-review" | "rate-limited";
 
-export type RunFailure = { reason: string; refusals: Refusal[]; lesson: string; retryableFrom: string[] };
+type RunFailure = { reason: string; refusals: Refusal[]; lesson: string; retryableFrom: string[] };
 
-export type KnowledgeDiff = { added: string[]; removed: string[] };
+type KnowledgeDiff = { added: string[]; removed: string[] };
 
-export type RefusalBundle = { title: string; sub: string; items: Refusal[] };
+type RefusalBundle = { title: string; sub: string; items: Refusal[] };
 
 export type Run = {
   id: string;
@@ -211,11 +211,11 @@ export type GateResult = {
   howTo?: string;
 };
 
-export type StageStatus = "done" | "active" | "blocked" | "todo" | "skipped";
+type StageStatus = "done" | "active" | "blocked" | "todo" | "skipped";
 
 export type RunChip = { key: string; flow: string; state: string; cost: number };
 
-export type StageTick = { t: string; short: string; ok: boolean };
+type StageTick = { t: string; short: string; ok: boolean };
 
 export type LifecycleStage = {
   id: string;

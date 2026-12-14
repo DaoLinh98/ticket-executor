@@ -51,7 +51,7 @@ function safeUrl(raw: string): string | null {
   return null;
 }
 
-export type SanitizeOptions = {
+type SanitizeOptions = {
   /** Rewrites every surviving `img` src — used to route provider attachments,
    *  which need a token the browser does not have, through our own proxy. */
   rewriteImageSrc?: (src: string) => string | null;

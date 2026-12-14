@@ -26,7 +26,7 @@ const lastPrScan = new Map<string, number>();
 const SYNC_MS = 10 * 60_000;
 const lastSync = new Map<string, number>();
 
-export type WatchPlan = {
+type WatchPlan = {
   id: string;
   provider: string;
   org: string;
@@ -38,7 +38,7 @@ export type WatchPlan = {
   finishDate: string;
 };
 
-export type SyncPlan = WatchPlan & {
+type SyncPlan = WatchPlan & {
   pointsPerDay: number;
   hoursPerDay: number;
   hoursPerPoint: number;

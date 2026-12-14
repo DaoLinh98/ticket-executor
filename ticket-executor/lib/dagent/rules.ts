@@ -11,7 +11,7 @@ export type ChangedFile = { repo: string; path: string };
 
 export type AddedLine = ChangedFile & { line: string };
 
-export type Violation = { rule: string; file: string };
+type Violation = { rule: string; file: string };
 
 const AGENT_FILE = /(^|\/)(CLAUDE(\.local)?\.md|KNOWLEDGE\.md)$|^\.te\/|^\.claude\//i;
 const SECRET_FILE = /(^|\/)(\.env(\.(?!example$|sample$|template$)[^/]+)?|[^/]+\.(pem|pfx|p12|key)|id_rsa[^/]*)$/i;
@@ -111,11 +111,11 @@ export function fixBlockersOf(c: Pick<Ctx, "channels">): Refusal[] {
   return guard.length ? guard : bundleOf(c);
 }
 
-export type PlanData = { branch?: unknown; acMap?: unknown; repos?: unknown; decisions?: unknown; planMd?: unknown };
+type PlanData = { branch?: unknown; acMap?: unknown; repos?: unknown; decisions?: unknown; planMd?: unknown };
 
 /** One AC map row. `n` and `change` are absent on plans written before they existed — read those as numbered in
  *  order and as code changes. */
-export type AcRow = { n?: number; ac?: string; change?: "code" | "none"; files?: string[]; test?: string };
+type AcRow = { n?: number; ac?: string; change?: "code" | "none"; files?: string[]; test?: string };
 
 export const acRows = (plan: Record<string, unknown> | undefined): AcRow[] => (Array.isArray(plan?.acMap) ? (plan.acMap as AcRow[]) : []);
 
@@ -187,7 +187,7 @@ export function renderPlan(plan: Record<string, unknown>): string {
   return parts.filter(Boolean).join("\n\n");
 }
 
-export type CodeLead = { at: string; what: string };
+type CodeLead = { at: string; what: string };
 
 /** Where readiness found the code — the planner's starting points. */
 export function codeLeadsOf(c: Pick<Ctx, "channels">): CodeLead[] {
@@ -253,7 +253,7 @@ export function reviewAssumptionsOf(c: Pick<Ctx, "channels">): string[] {
   return Array.isArray(a) ? (a as unknown[]).map(String).filter((x) => x.trim()) : [];
 }
 
-export type ManualCheck = { n: number; check: string };
+type ManualCheck = { n: number; check: string };
 
 /** Criteria only a person can confirm after publish or deploy, as the implementer listed them — they go to the PR
  *  description. A fix round never changes them, so they are read from implement, not the last delivery. */
@@ -297,7 +297,7 @@ export function bundleOf(c: Pick<Ctx, "channels">): Refusal[] {
     : [];
 }
 
-export type Digest = { title: string; type: string; summary: string; details: string[] };
+type Digest = { title: string; type: string; summary: string; details: string[] };
 
 /** The first judging role's reading of the work item — what every later brief carries instead of the ticket. Null when none was made. */
 export function digestOf(c: Pick<Ctx, "channels">): Digest | null {
@@ -325,7 +325,7 @@ export function scopeOf(c: Pick<Ctx, "channels">): string[] {
   return Array.isArray(repos) ? (repos as string[]) : [];
 }
 
-export type ChosenSkill = { name: string; file: string; reason: string };
+type ChosenSkill = { name: string; file: string; reason: string };
 
 /** The skills the first judging role picked for this ticket, resolved by the harness to their SKILL.md. */
 export function skillsOf(c: Pick<Ctx, "channels">): ChosenSkill[] {
@@ -396,10 +396,10 @@ export function threadsOf(c: Pick<Ctx, "channels">): Thread[] {
   return Array.isArray(t) ? (t as Thread[]) : [];
 }
 
-export type QaFinding = { finding: string; kind?: string; defect: boolean; reason: string; files: string[] };
+type QaFinding = { finding: string; kind?: string; defect: boolean; reason: string; files: string[] };
 
 /** Flow Runner's QA follow-up input: the comment window to answer and, on a fix run, the developer's decision. */
-export type FollowUp = {
+type FollowUp = {
   since: string;
   upTo: string;
   triggers: string[];
@@ -456,7 +456,7 @@ export function richToText(html: string): string {
     .trim();
 }
 
-export const MAX_PO_QUESTIONS = 3;
+const MAX_PO_QUESTIONS = 3;
 
 /**
  * The harness's own check of the analyst's verdict, before it routes on it. A false "done" ends the run having built
@@ -509,7 +509,7 @@ export function knowledgeDiff(before: string, after: string): { added: string[];
   return added.length || removed.length ? { added, removed } : null;
 }
 
-export type ReviewFeedback = { findings: string };
+type ReviewFeedback = { findings: string };
 
 export function reviewFeedbackOf(c: Pick<Ctx, "channels">): ReviewFeedback | null {
   const rf = c.channels.reviewFeedback as Partial<ReviewFeedback> | undefined;

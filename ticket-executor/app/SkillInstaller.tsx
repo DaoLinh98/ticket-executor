@@ -1,9 +1,8 @@
 "use client";
 
-// Shared by the Guide page and System Check: the skills (`skills/`) and the
-// D-Agent subagents (`agents/`) ship in this repo, and the app runs on the
-// developer's own machine, so installing one is just a file copy into
-// ~/.claude/skills/ or ~/.claude/agents/. No download, no unzip.
+// Shared by the Guide page and System Check: the D-Agent subagents (`agents/`) ship in this repo, and the
+// app runs on the developer's own machine, so installing one is just a file copy into
+// ~/.claude/agents/. No download, no unzip. Skills are the developer's own and are not installed here.
 
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,7 +10,7 @@ import LoadingRing from "./ticket-executor/LoadingRing";
 import { useBoltsContext } from "./BoltsContext";
 import { COLORS, FONT, card, ctaButtonStyle, pill } from "@/lib/ui";
 
-// Mirrors SkillState in lib/skillPack.ts and AgentState in lib/agentPack.ts —
+// Mirrors AgentState in lib/agentPack.ts —
 // redeclared because those modules are server-only (fs/os) and must not reach
 // the client bundle.
 type SkillState = {
@@ -22,12 +21,7 @@ type SkillState = {
   status: "missing" | "outdated" | "modified" | "ok";
 };
 
-type Pack = "skills" | "agents";
-
-const PACKS: Record<Pack, { endpoint: string; field: string; queryKey: readonly string[]; title: string; unit: string }> = {
-  skills: { endpoint: "/api/skills/install", field: "skills", queryKey: ["skills-install"], title: "Skills on this machine", unit: "skill" },
-  agents: { endpoint: "/api/agents/install", field: "agents", queryKey: ["agents-install"], title: "Agents on this machine", unit: "agent" },
-};
+const cfg = { endpoint: "/api/agents/install", field: "agents", queryKey: ["agents-install"] as readonly string[], title: "Agents on this machine", unit: "agent" };
 
 const TONE: Record<SkillState["status"], { color: string; label: string; action: string | null }> = {
   missing: { color: COLORS.danger, label: "NOT INSTALLED", action: "Install" },
@@ -36,8 +30,7 @@ const TONE: Record<SkillState["status"], { color: string; label: string; action:
   ok: { color: COLORS.success, label: "INSTALLED", action: null },
 };
 
-export default function SkillInstaller({ onChanged, pack = "skills" }: { onChanged?: () => void; pack?: Pack }) {
-  const cfg = PACKS[pack];
+export default function SkillInstaller({ onChanged }: { onChanged?: () => void }) {
   const { fireBoltFromEvent } = useBoltsContext();
   const queryClient = useQueryClient();
   const skillsQuery = useQuery({
@@ -88,7 +81,6 @@ export default function SkillInstaller({ onChanged, pack = "skills" }: { onChang
       const results = (data.results ?? []) as { ok: boolean; detail: string }[];
       const bad = results.filter((x) => !x.ok);
       setNote(bad.length ? bad.map((b) => b.detail).join(" · ") : `Done — ${results.length} ${cfg.unit}(s) up to date.`);
-      if (pack === "skills") queryClient.invalidateQueries({ queryKey: ["skills"] });
       onChanged?.();
     } catch (e) {
       setNote(e instanceof Error ? e.message : String(e));

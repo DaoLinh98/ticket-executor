@@ -451,9 +451,9 @@ export function fromTicketActivity(rows: TicketActivitySource[]): AppNotificatio
 }
 
 export const REPORT_REMINDER_START_MINUTE = 17 * 60 + 15;
-export const REPORT_REMINDER_EVERY_MINUTES = 5;
+const REPORT_REMINDER_EVERY_MINUTES = 5;
 // After the last nudge the reminder stays in the bell, but is not made unread again.
-export const REPORT_REMINDER_TIMES = 3;
+const REPORT_REMINDER_TIMES = 3;
 
 export type ReportReminderSource = {
   day: string;

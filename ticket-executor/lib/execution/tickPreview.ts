@@ -5,9 +5,9 @@
 // (a transient retry before the queue). It decides nothing the scheduler does not; `startRun()` still has the last
 // word on admission (a free slot, no duplicate run), which a preview cannot know.
 
-export type PreviewDue = { ticketId: string; releaseDay: string };
-export type PreviewFailed = { ticketId: string; project: string; transient: boolean; retriesUsed: number; overBudget: boolean };
-export type PreviewQueued = { ticketId: string; project: string; implementOrder: number; releaseDay: string; overridden: boolean };
+type PreviewDue = { ticketId: string; releaseDay: string };
+type PreviewFailed = { ticketId: string; project: string; transient: boolean; retriesUsed: number; overBudget: boolean };
+type PreviewQueued = { ticketId: string; project: string; implementOrder: number; releaseDay: string; overridden: boolean };
 
 export type PreviewInput = {
   autoImplement: boolean;
@@ -26,8 +26,8 @@ export type PreviewInput = {
   maxRetries: number;
 };
 
-export type PreviewStep = { action: "release" | "retry" | "implement"; ticketId: string; detail: string };
-export type PreviewHeld = { action: "release" | "retry" | "implement"; ticketId: string; reason: string };
+type PreviewStep = { action: "release" | "retry" | "implement"; ticketId: string; detail: string };
+type PreviewHeld = { action: "release" | "retry" | "implement"; ticketId: string; reason: string };
 export type TickPreview = { steps: PreviewStep[]; held: PreviewHeld[]; notes: string[] };
 /** The route's answer: the preview, whether the scheduler acts on the plan at all, and when it was read. */
 export type TickPreviewResult = TickPreview & { active: boolean; at: string };

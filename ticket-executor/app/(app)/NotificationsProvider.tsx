@@ -28,7 +28,7 @@ const HISTORY_PAGE = 30;
 /** The sources only the Ticket Execution screen can answer for: the board-scoped
  *  review poll and the titles of the tickets
  *  it has loaded. Every other page contributes none of them. */
-export type LocalNotificationSources = {
+type LocalNotificationSources = {
   reviews?: ReviewSource[];
   /** The board-scoped review poll could not reach the provider. */
   degraded?: boolean;

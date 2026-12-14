@@ -24,7 +24,7 @@ import { firstClaudeAccount, NO_CLAUDE_ACCOUNT } from "./claudeAccounts";
  *  processes in one tree would be two agents editing the same files.
  */
 
-export type AskLine = { text: string; kind: string };
+type AskLine = { text: string; kind: string };
 export type AskState = "idle" | "running" | "failed";
 
 export type AskView = {

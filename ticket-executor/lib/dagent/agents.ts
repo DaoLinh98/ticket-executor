@@ -3,7 +3,7 @@ import { homedir } from "os";
 import path from "path";
 import { agentVersionProblem } from "../agentPack";
 
-export type AgentDef = {
+type AgentDef = {
   name: string;
   tools: string[] | null;
   disallowedTools: string[];
@@ -45,7 +45,7 @@ export function agentProblem(name: string, installed: AgentDef | null): string {
   return "";
 }
 
-export const installedDir = () => path.join(homedir(), ".claude", "agents");
+const installedDir = () => path.join(homedir(), ".claude", "agents");
 
 function read(file: string): AgentDef | null {
   try {

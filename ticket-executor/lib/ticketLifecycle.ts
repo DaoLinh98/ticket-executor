@@ -80,8 +80,6 @@ export function isFixingQa(row: {
   return row.implementState === "running" || (row.implementState === "implemented" && !row.releasedAt);
 }
 
-export const QA_STAGES: ReadonlySet<Stage> = new Set<Stage>(["qa", "qa-failed", "qa-passed"]);
-
 export function commentsSince(
   marks: { at: string; authorName: string }[],
   since: string,
@@ -102,7 +100,7 @@ export type TrackerFacts = {
   pr: { status: string; isDraft: boolean } | null;
 };
 
-export type TrackerStage = { status: "done" | "active" | "blocked"; detail: string };
+type TrackerStage = { status: "done" | "active" | "blocked"; detail: string };
 
 const PAST_REVIEW: ReadonlySet<Stage> = new Set<Stage>(["qa", "qa-failed", "qa-passed", "done"]);
 

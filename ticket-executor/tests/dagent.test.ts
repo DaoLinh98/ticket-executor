@@ -25,7 +25,7 @@ import { companionNote } from "../lib/repoContext";
 import { readFileSync } from "fs";
 import path from "path";
 import { BUNDLED_AGENTS } from "../lib/agentPack";
-import { BUNDLED_SKILLS, readVersion } from "../lib/skillPack";
+import { readVersion } from "../lib/skillPack";
 import { END, FAIL, NEEDS_INPUT, NEEDS_REVIEW, TERMINALS, ZERO_USAGE, type Ctx, type NodeResult } from "../lib/dagent/types";
 import { buildView, flowDefs, outputOf } from "../lib/dagent/view";
 import type { NodeOutput } from "../lib/workflow/types";
@@ -766,7 +766,7 @@ test("an agent turn cannot invoke a Ticket Execution or hand-run skill, or spawn
   const args = turnArgs({ agent: "implementer", prompt: "p", schema: {}, mcpConfigPath: "", model: "", effort: "", cwd: "/nowhere", addDirs: [] }, "s1");
   const denied = args.slice(args.indexOf("--disallowedTools") + 1, args.indexOf("--json-schema"));
   assert.deepEqual(denied, ["Agent", ...DENIED_SKILLS.map((s) => `Skill(${s})`)]);
-  for (const s of [...BUNDLED_SKILLS, "implement-ticket", "fix-code-review", "dev-team"]) assert.ok(denied.includes(`Skill(${s})`), s);
+  for (const s of ["implement-ticket", "fix-code-review", "dev-team"]) assert.ok(denied.includes(`Skill(${s})`), s);
 });
 
 test("the repo ships every agent the graph runs, each valid and versioned", () => {

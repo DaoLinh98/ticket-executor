@@ -14,7 +14,7 @@ import { CLAUDE_BIN } from "./execution/claudeCli";
  *  command in Terminal.app is AppleScript text — `unsafePath()` refuses the
  *  characters that would break out of its quoting.
  */
-export type TerminalResult = { ok: boolean; error?: string };
+type TerminalResult = { ok: boolean; error?: string };
 
 type Candidate = { cmd: string; args: string[] };
 

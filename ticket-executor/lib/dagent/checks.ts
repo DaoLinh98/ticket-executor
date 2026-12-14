@@ -116,7 +116,7 @@ async function startPoint(repo: string, name: string, L: ReturnType<typeof logge
 // The setup warnings, shown on the node's output instead of only in its log.
 const setupWarnings = (log: LogEntry[]) => log.filter((e) => e.lvl === "WARN").map((e) => e.text);
 
-export function scopedCompanions(c: Ctx): Repo[] {
+function scopedCompanions(c: Ctx): Repo[] {
   const scope = scopeOf(c).map((s) => s.toLowerCase());
   return c.companions.filter((m) => scope.includes(m.name.toLowerCase()));
 }
@@ -136,7 +136,7 @@ export function companionDirs(c: Ctx): string[] {
   });
 }
 
-export function worktreeOf(repo: string, runId: string): string {
+function worktreeOf(repo: string, runId: string): string {
   return path.join(repo, ".te-worktrees", `dagent-${runId}`);
 }
 
@@ -150,7 +150,7 @@ export function removeWorktrees(c: Ctx) {
 
 // The local branch a review run works on when the pull request's branch is checked out elsewhere (usually the
 // developer's own clone): git refuses one branch in two worktrees, so the run takes its own and pushes HEAD:<branch>.
-export const runBranch = (runId: string) => `te-run/${runId}`;
+const runBranch = (runId: string) => `te-run/${runId}`;
 
 async function checkedOutElsewhere(repo: string, branch: string): Promise<string> {
   const list = (await gitAsync(repo, ["worktree", "list", "--porcelain"])).out;
@@ -412,7 +412,7 @@ export async function seatBase(c: Ctx, branch: string): Promise<{ error: string;
   return { error: "", bases, log: L.log };
 }
 
-export type SyncRow = { name: string; upstream: string; behind: number; status: "up to date" | "rebased" | "conflict" | "not synced"; base: string };
+type SyncRow = { name: string; upstream: string; behind: number; status: "up to date" | "rebased" | "conflict" | "not synced"; base: string };
 
 export async function syncBase(c: Ctx): Promise<NodeResult> {
   const L = logger();

@@ -10,10 +10,10 @@ import { sendMail } from "@/lib/mailer";
 import { withAllUsers } from "@/lib/userContext";
 
 export const AUTH_COOKIE = "te_session";
-export const REMEMBER_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+const REMEMBER_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 const SHORT_SESSION_MS = 1000 * 60 * 60 * 24; // without "remember me": 1 day, cookie dies with the browser
 
-export type SessionUser = { id: string; email: string; username: string; role: string };
+type SessionUser = { id: string; email: string; username: string; role: string };
 
 // Creates the session and sets the cookie on `res`.
 export async function startSession(res: NextResponse, userId: string, remember: boolean): Promise<void> {

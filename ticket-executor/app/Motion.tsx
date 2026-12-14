@@ -19,7 +19,7 @@ const OFFSET: Record<"up" | "left" | "right" | "none", TargetAndTransition> = {
   none: {},
 };
 
-export type RevealFrom = keyof typeof OFFSET;
+type RevealFrom = keyof typeof OFFSET;
 
 export function reveal(opts?: { from?: RevealFrom; index?: number; delay?: number }) {
   const { from = "up", index = 0, delay = 0 } = opts ?? {};

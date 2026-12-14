@@ -6,10 +6,10 @@
 
 import type { ReactNode } from "react";
 import type { CheckGroup } from "@/lib/preflight";
-import { AccessDiagram, Bullets, Callout, Cmd, Code, DocsLink, P, Shot, SkillInstallerSlot } from "./parts";
+import { AccessDiagram, Bullets, Callout, Cmd, Code, P, Shot, SkillInstallerSlot } from "./parts";
 
 // Mirrors BUNDLED_AGENTS in lib/agentPack.ts (server-only: it reaches the filesystem).
-const AGENTS = ["analyst", "planner", "implementer", "reviewer", "fixer", "reflector", "publisher", "review-triager", "qa-triager", "responder"] as const;
+const AGENTS = ["analyst", "planner", "implementer", "reviewer", "fixer", "reflector", "publisher", "review-triager", "qa-triager", "responder", "recapper"] as const;
 
 const AGENT_BLURB: Record<(typeof AGENTS)[number], string> = {
   analyst: "readiness — reads the ticket, derives its acceptance criteria and checks what the base already delivers. Read-only.",
@@ -22,9 +22,10 @@ const AGENT_BLURB: Record<(typeof AGENTS)[number], string> = {
   "review-triager": "review fix — judges every open thread on the PR: fix, answer without a change, or informational. Read-only.",
   "qa-triager": "QA follow-up — classifies every point QC raised (question, defect, not a defect, needs info, new scope) against the code, drafts the reply to QC, and plans the fix you approve. Read-only.",
   responder: "review fix — pushes the fix to the PR branch and answers the judged threads. Never resolves one.",
+  recapper: "writes the run summary you read instead of opening every node, in English and Vietnamese. No files, no git.",
 };
 
-export type GuideSection = {
+type GuideSection = {
   id: string;
   title: string;
   blurb: string;
@@ -74,7 +75,7 @@ export const SECTIONS: GuideSection[] = [
     ],
     body: (
       <>
-        <P>Node.js 18+ is required. Install the CLI globally, then log in once — the session is stored in your home directory and every run reuses it.</P>
+        <P>Node.js 20.9+ is required. Install the CLI globally, then log in once — the session is stored in your home directory and every run reuses it.</P>
         <Cmd label="INSTALL">{`npm install -g @anthropic-ai/claude-code`}</Cmd>
         <Cmd label="LOG IN — opens a browser, then pick your account">{`claude
 /login`}</Cmd>
@@ -92,13 +93,13 @@ git --version`}</Cmd>
   {
     id: "agents",
     title: "Install the D-Agent subagents",
-    blurb: "The Workflow page runs each step as a subagent, not a skill. This repo ships all seven — install them onto your machine in one click.",
+    blurb: "The Workflow page runs each step as a subagent, not a skill. This repo ships every one — install them onto your machine in one click.",
     checkGroup: "agents",
     docs: [{ label: "Subagents", href: "https://docs.claude.com/en/docs/claude-code/sub-agents" }],
     body: (
       <>
         <P>
-          Each agent is a single <Code>{"<name>.md"}</Code> file under <Code>~/.claude/agents/</Code>, spawned by the D-Agent engine as <Code>{"claude -p --agent <name>"}</Code>. Only the Workflow page needs them; the skill-based Ticket Execution flow does not.
+          Each agent is a single <Code>{"<name>.md"}</Code> file under <Code>~/.claude/agents/</Code>, spawned by the D-Agent engine as <Code>{"claude -p --agent <name>"}</Code>.
         </P>
         <Bullets
           items={AGENTS.map((a) => (
@@ -107,7 +108,7 @@ git --version`}</Cmd>
             </>
           ))}
         />
-        <SkillInstallerSlot pack="agents" />
+        <SkillInstallerSlot />
         <Callout tone="accent" title="Versioned">
           The app installs missing or older agents on start. A copy older than the one this repo ships is refused when a Workflow run starts, and one you have edited yourself is never overwritten without an explicit confirmation.
         </Callout>
@@ -122,7 +123,7 @@ git --version`}</Cmd>
   {
     id: "mcp",
     title: "Give Claude its own provider access (MCP)",
-    blurb: "Separate from the app's connection. Without it, a skill cannot read the work item or open the PR.",
+    blurb: "Separate from the app's connection. Without it, an agent cannot read the work item or open the PR.",
     checkGroup: "agent-access",
     docs: [
       { label: "MCP in Claude Code", href: "https://docs.claude.com/en/docs/claude-code/mcp" },
@@ -237,7 +238,7 @@ git --version`}</Cmd>
       <>
         <Bullets
           items={[
-            <><strong>&quot;Skill not found&quot;</strong> — the folder name under <Code>~/.claude/skills/</Code> must match the skill name exactly, and the file inside must be named <Code>SKILL.md</Code>.</>,
+            <><strong>A run is refused at start with an agent error</strong> — an installed agent is missing, misnamed, or older than the copy this repo ships. Update it from System Check → Agents.</>,
             <><strong>Connection test passes but runs fail reading the ticket</strong> — that is the MCP lane, not the app lane. Go back to step 3.</>,
             <><strong>Run starts then dies immediately</strong> — usually a bad Root repo. It must exist, be a git repository, and have a pushable remote.</>,
             <><strong>Deep check takes ~30 seconds</strong> — expected. It health-probes every MCP server on the machine. Remove dead connectors to speed it up.</>,

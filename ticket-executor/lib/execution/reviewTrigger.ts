@@ -25,7 +25,7 @@ export type ReviewScan = {
   approved: boolean;
 };
 
-export type ReviewVerdict =
+type ReviewVerdict =
   /** Start a run. */
   | { act: "run"; advanceTo: string }
   /** Nothing new. `advanceTo` is set when the watermark should move anyway —

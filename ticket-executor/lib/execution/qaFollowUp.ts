@@ -31,7 +31,7 @@ import { logAutomation } from "./planStore";
 
 type Result = { ok: boolean; error: string };
 
-export async function openCase(plannedTicketId: string) {
+async function openCase(plannedTicketId: string) {
   return prisma.qaCase.findFirst({
     where: { plannedTicketId, status: { in: [...OPEN_CASE] } },
     orderBy: { createdAt: "desc" },

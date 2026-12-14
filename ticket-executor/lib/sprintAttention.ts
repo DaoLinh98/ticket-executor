@@ -6,7 +6,7 @@
 import { isFixingQa, MAX_QA_ROUNDS } from "./ticketLifecycle";
 import { overBudget } from "./runMetrics";
 
-export type AttentionTone = "danger" | "warning" | "accent";
+type AttentionTone = "danger" | "warning" | "accent";
 export type AttentionActionKind = "result" | "fixReview" | "release" | "retry" | "moveToQa" | "markReviewed" | "readDraft";
 
 export type AttentionEntry = {
@@ -39,7 +39,7 @@ export type AttentionRow = {
   qaRounds: number;
 };
 
-export type AttentionCase = {
+type AttentionCase = {
   id: string;
   plannedTicketId: string;
   ticketId: string;
@@ -47,7 +47,7 @@ export type AttentionCase = {
   recommendation: string;
 };
 
-export type AttentionReview = { plannedTicketId: string; ticketId: string; runId: string; reason: string };
+type AttentionReview = { plannedTicketId: string; ticketId: string; runId: string; reason: string };
 
 export type AttentionInput = {
   rows: AttentionRow[];

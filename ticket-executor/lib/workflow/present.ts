@@ -35,7 +35,7 @@ import type {
   Tone,
 } from "./types";
 
-export type NodeChip = { text: string; icon?: string; tone: Tone; /** What the chip means, for its tooltip. */ title?: string };
+type NodeChip = { text: string; icon?: string; tone: Tone; /** What the chip means, for its tooltip. */ title?: string };
 
 // How a step dealt with a skill, as a chip. A running step has not finished reading, so its unread skills are not yet a warning.
 function skillChip(u: SkillUse, running: boolean): NodeChip {
@@ -57,7 +57,7 @@ function skillSummaryChip(list: SkillUse[] | undefined, running: boolean): NodeC
   return { text: plural(used.length, "skill"), icon: IC.book, tone: used.some((u) => u.state === "picked") ? "accent" : "success", title };
 }
 
-export type NodeFrame = "default" | "pending" | "running" | "danger" | "warning";
+type NodeFrame = "default" | "pending" | "running" | "danger" | "warning";
 
 export type NodeView = {
   id: string;
@@ -166,7 +166,7 @@ export type Inspector = {
   recap?: { en: string; vi: string };
 };
 
-export type TimelineRow = {
+type TimelineRow = {
   nodeId: string;
   label: string;
   attempt: number;
@@ -325,7 +325,7 @@ export function recapText(out: Extract<NodeOutput, { node: "recap" }>, vi: boole
 }
 
 /** The run's recap, newest first — the one panel a developer reads instead of opening every node. */
-export function recapOf(run: Run | null): Extract<NodeOutput, { node: "recap" }> | null {
+function recapOf(run: Run | null): Extract<NodeOutput, { node: "recap" }> | null {
   const step = [...(run?.steps ?? [])].reverse().find((s) => s.output?.node === "recap");
   return step?.output?.node === "recap" ? step.output : null;
 }
@@ -697,7 +697,7 @@ type NodeLike = Pick<LayoutNode, "id" | "kind" | "def">;
 
 const stepsOf = (run: Run | null, id: string): Step[] => (run ? run.steps.filter((s) => s.nodeId === id) : []);
 
-export function nodeStatus(run: Run | null, gates: GateResult[], n: NodeLike): NodeStatus {
+function nodeStatus(run: Run | null, gates: GateResult[], n: NodeLike): NodeStatus {
   if (n.kind === "gate") return gates.find((g) => g.gate === n.id)?.status ?? "pending";
   if (n.kind === "terminal") {
     if (!run?.transitions.some((t) => t.toNode === n.id)) return "pending";
@@ -1237,7 +1237,7 @@ export function inspectNode(run: Run | null, gates: GateResult[], n: LayoutNode,
 }
 
 // Every skill of the run against the steps that picked, read, ignored or opened it — the run's skill audit at a glance.
-export function skillsSections(run: Run): Section[] {
+function skillsSections(run: Run): Section[] {
   const rows = new Map<string, Record<SkillUse["state"], string[]>>();
   for (const s of run.steps) {
     const label = `${run.defs.find((d) => d.id === s.nodeId)?.label ?? s.nodeId}${s.attempt > 1 ? ` #${s.attempt}` : ""}`;
@@ -1326,10 +1326,6 @@ export function runSections(run: Run | null, gates: GateResult[], now: number): 
   return S;
 }
 
-export function statusTone(status: NodeStatus): Tone {
-  return STATUS[status].tone;
-}
-
 /** The retry option that starts a new run from the top instead of restarting this one from a node. */
 export const FRESH_START = "fresh";
 
@@ -1343,7 +1339,7 @@ const ADVICE: Record<FailureClass, { title: string; text: string; tone: Tone }> 
   agent: { title: "The agent stopped", text: "Read the blockers and the lesson before retrying; consider retrying from plan.", tone: "warning" },
 };
 
-export type RetryAdvice = { cls: FailureClass; suggestedId: string | null; defaultId: string; title: string; text: string; tone: Tone };
+type RetryAdvice = { cls: FailureClass; suggestedId: string | null; defaultId: string; title: string; text: string; tone: Tone };
 
 /** How a failed run is best retried: `retryNodeFor()` preselected (null = start fresh), and what its failure class means. */
 export function retryAdviceOf(run: Run | null): RetryAdvice | null {

@@ -11,7 +11,7 @@ import { cmpVersion, readVersion, sameContent } from "./skillPack";
 /** Every agent the D-Agent graphs run — kept equal to `allAgents()` by a test. */
 export const BUNDLED_AGENTS = ["analyst", "planner", "implementer", "reviewer", "fixer", "reflector", "publisher", "review-triager", "qa-triager", "responder", "recapper"] as const;
 
-export type AgentName = (typeof BUNDLED_AGENTS)[number];
+type AgentName = (typeof BUNDLED_AGENTS)[number];
 
 export type AgentState = {
   name: AgentName;
@@ -26,7 +26,7 @@ export type AgentState = {
 
 /** Where the bundled copies live. `process.cwd()` is the app root in both
  *  `next dev` and `next start`. */
-export function agentPackDir(): string {
+function agentPackDir(): string {
   return path.join(process.cwd(), "agents");
 }
 
@@ -35,7 +35,7 @@ export function agentInstallDir(): string {
   return path.join(homedir(), ".claude", "agents");
 }
 
-export function isBundledAgent(name: string): name is AgentName {
+function isBundledAgent(name: string): name is AgentName {
   return (BUNDLED_AGENTS as readonly string[]).includes(name) && existsSync(path.join(agentPackDir(), `${name}.md`));
 }
 
@@ -68,7 +68,7 @@ export function agentVersionProblem(name: string): string {
   return `The installed ${name} agent is version ${s.installedVersion}, older than the bundled ${s.bundledVersion}.`;
 }
 
-export type AgentInstallOutcome = { name: string; ok: boolean; detail: string };
+type AgentInstallOutcome = { name: string; ok: boolean; detail: string };
 
 /** Copy one bundled agent into ~/.claude/agents/<name>.md.
  *

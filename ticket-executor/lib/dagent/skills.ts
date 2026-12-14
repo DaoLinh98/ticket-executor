@@ -4,7 +4,7 @@ import path from "path";
 import { DENIED_SKILLS } from "./cli";
 import { skillFrontMatter } from "./rules";
 
-export type SkillEntry = { name: string; description: string; file: string; baseBranch?: string };
+type SkillEntry = { name: string; description: string; file: string; baseBranch?: string };
 
 const MAX_DESCRIPTION = 400;
 

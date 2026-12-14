@@ -33,9 +33,9 @@ import { providerMeta } from "./providers";
 // ---------------------------------------------------------------------------
 
 /** One stdio MCP server, in the shape `--mcp-config` expects under mcpServers. */
-export type McpServerSpec = { command: string; args: string[]; env?: Record<string, string> };
+type McpServerSpec = { command: string; args: string[]; env?: Record<string, string> };
 
-export type McpTemplate = {
+type McpTemplate = {
   /** Key used for the server in a generated config. Deliberately the
    *  conventional name, so the `mcp__<server>__<tool>` namespace matches what
    *  the skills were written against. */
@@ -157,7 +157,7 @@ function globalNodeModulesDirs(): string[] {
  *  script on Windows and would drag a shell into the spawn. The major check is
  *  not optional — a globally installed v3 would take different arguments and
  *  fail every run, so a mismatch falls back to the pinned `npx` form. */
-export function globalPackageEntry(name: string, major: number): { entry: string; version: string } | null {
+function globalPackageEntry(name: string, major: number): { entry: string; version: string } | null {
   for (const dir of globalNodeModulesDirs()) {
     const pkgDir = path.join(dir, ...name.split("/"));
     const manifest = path.join(pkgDir, "package.json");
@@ -261,7 +261,7 @@ export async function cliAuthenticated(cli: NonNullable<McpTemplate["cli"]>): Pr
 
 /** A server found in the user's own MCP config. Env values are never carried —
  *  the ADO server keeps its PAT in `env`, and this shape reaches the browser. */
-export type ConfiguredServer = {
+type ConfiguredServer = {
   name: string;
   /** Which file it came from, for the "where do I fix this" message. */
   source: string;
@@ -303,19 +303,6 @@ function collect(into: RawServer[], raw: unknown, source: string) {
 
 const norm = (p: string) => p.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
 
-/** Every MCP server the CLI would load, as far as static config goes. `cwd` is
- *  the run's working directory, which decides the project-scoped sources.
- *
- *  Deliberately static: it never spawns anything, so both the System Check page
- *  and every run start can afford it. `⏸ Pending approval` servers are included
- *  (they are configured, just not trusted yet) — mcpListHealth() is what tells
- *  the two apart. */
-export function scanConfiguredServers(cwd?: string): ConfiguredServer[] {
-  // Drop `spec` on the way out: this list is rendered by System Check, and the
-  // ADO server keeps its PAT in `env`.
-  return scanRawServers(cwd).map(({ name, source, commandLine }) => ({ name, source, commandLine }));
-}
-
 function scanRawServers(cwd?: string): RawServer[] {
   const found: RawServer[] = [];
   const home = homedir();
@@ -348,7 +335,7 @@ function scanRawServers(cwd?: string): RawServer[] {
 
 /** Pick this provider's server out of a scanned list. Prefers an exact name
  *  match over a fuzzy command-line one. */
-export function matchProviderServer<T extends ConfiguredServer>(provider: string, servers: T[]): T | null {
+function matchProviderServer<T extends ConfiguredServer>(provider: string, servers: T[]): T | null {
   const t = mcpTemplate(provider);
   if (!t) return null;
   const fuzzy = (s: T) => {
@@ -382,8 +369,8 @@ export function adoServerOrg(commandLine: string): string {
 // live health (`claude mcp list`)
 // ---------------------------------------------------------------------------
 
-export type McpStatus = "connected" | "needs-auth" | "failed" | "pending" | "unknown";
-export type McpHealth = { name: string; status: McpStatus; detail: string };
+type McpStatus = "connected" | "needs-auth" | "failed" | "pending" | "unknown";
+type McpHealth = { name: string; status: McpStatus; detail: string };
 
 function classify(tail: string): McpStatus {
   const t = tail.toLowerCase();
@@ -427,14 +414,14 @@ export function healthOf(servers: McpHealth[], serverName: string): McpHealth | 
 // the decision: what will this run use?
 // ---------------------------------------------------------------------------
 
-export type McpMode =
+type McpMode =
   | "managed" // the app generates the config for this run
   | "user" // a server the user configured themselves; the app stays out of it
   | "unmanaged" // toggle off and nothing configured
   | "env-override" // CLAUDE_MCP_CONFIG is set; that file wins (with --strict)
   | "unsupported"; // no server the app can build and none configured
 
-export type McpDecision = {
+type McpDecision = {
   mode: McpMode;
   /** What will happen — one line for the run log and the System Check row. */
   detail: string;
@@ -612,7 +599,7 @@ export function removeRunMcpConfig(file: string | null | undefined) {
 // caches its verdict here and the implement route reads it: a cached failure
 // blocks a run, a cached pass is silent, and a miss lets the run proceed with a
 // warning. Never persisted: "MCP was reachable once" goes stale within minutes.
-export const MCP_PROBE_TTL_MS = 5 * 60 * 1000;
+const MCP_PROBE_TTL_MS = 5 * 60 * 1000;
 
 type Probe = { at: number; key: string; ok: boolean; reason: string };
 const g = globalThis as { __teMcpProbe?: Probe };

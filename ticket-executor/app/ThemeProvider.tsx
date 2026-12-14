@@ -9,7 +9,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
  * flips it. With nothing stored the OS preference decides.
  */
 export type Theme = "dark" | "light";
-export const THEME_KEY = "te-theme";
+const THEME_KEY = "te-theme";
 
 /** Runs in <head> before paint — keep it dependency-free and exception-proof. */
 export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#F2F5F8":"#0A1F2B")}catch(e){}})();`;

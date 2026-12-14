@@ -23,7 +23,7 @@ import { CONNECTION_CHANGED_EVENT, type ConnectionChangedDetail } from "./connec
 
 const STORE_KEY = "te.pagePrefs";
 /** Written by ProviderBadge; read here to scope the store before the first fetch. */
-export const ACTIVE_CONNECTION_KEY = "te.activeConnection";
+const ACTIVE_CONNECTION_KEY = "te.activeConnection";
 
 /** scope (connection id) → page → key → value */
 type Store = Record<string, Record<string, Record<string, unknown>>>;

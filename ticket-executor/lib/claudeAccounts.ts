@@ -24,7 +24,7 @@ export type ClaudeAccount = {
   env: Record<string, string>;
 };
 
-export const LOCAL_ACCOUNT: ClaudeAccount = { id: null, label: "this machine's login", env: {} };
+const LOCAL_ACCOUNT: ClaudeAccount = { id: null, label: "this machine's login", env: {} };
 
 const nameOf = (c: { label: string; priority: number }) => c.label || `credential #${c.priority + 1}`;
 

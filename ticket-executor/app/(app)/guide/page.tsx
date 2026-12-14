@@ -189,7 +189,7 @@ function GuidePageInner() {
                   key={s.id}
                   id={s.id}
                   ref={(el) => { bodyRefs.current[s.id] = el; }}
-                  style={{ ...shell, overflow: "hidden", scrollMarginTop: "12px", animation: "fadeUp .34s both", animationDelay: `${120 + i * 55}ms` }}
+                  style={{ ...shell, flexShrink: 0, overflow: "hidden", scrollMarginTop: "12px", animation: "fadeUp .34s both", animationDelay: `${120 + i * 55}ms` }}
                 >
                   {/* Header */}
                   <button

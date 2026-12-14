@@ -67,7 +67,7 @@ function title(n: AppNotification): string {
  * Exported so the Settings page can prove the whole chain works on demand
  * rather than asking the developer to wait two minutes and hope.
  */
-export async function pushTick(): Promise<{ sent: number; seeded: number }> {
+async function pushTick(): Promise<{ sent: number; seeded: number }> {
   const total = { sent: 0, seeded: 0 };
   if (!pushEnabled()) return total;
   // Only accounts with a subscribed device cost anything, each asked as itself.

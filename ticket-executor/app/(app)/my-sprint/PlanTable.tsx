@@ -27,7 +27,7 @@ const GRID = "84px 1fr 60px 132px 132px 104px 176px";
 const HEADERS = ["QUEUE", "TICKET", "PTS", "TRACKER", "RELEASE", "RUN", "ACTIONS"];
 const LABELS = ["Queue", "", "Pts", "Tracker", "Release", "Run", ""];
 
-export type PlanHandlers = {
+type PlanHandlers = {
   openExecution: (ticketId: string) => void;
   setUnblocked: (plannedId: string, unblocked: boolean) => void;
   resolveReview: (row: PlannedRow) => void;

@@ -140,29 +140,6 @@ export const VERDICT: Record<string, { color: string; label: string }> = {
   "no-calendar": { color: COLORS.accent, label: "No sprint dates" },
 };
 
-// `means` is the answer to "what does this ticket still need?", which the label
-// alone never gives — "Ready · notes" in particular reads like a half-verdict
-// until you know it is startable today. It is the pill's tooltip here and a
-// legend in the full report.
-export const READINESS: Record<string, { color: string; label: string; means: string }> = {
-  ready: { color: COLORS.success, label: "Ready", means: "Nothing is missing — start it as it stands." },
-  "ready-with-notes": {
-    color: COLORS.info,
-    label: "Ready · notes",
-    means: "Startable today, nobody has to answer anything. The notes are context to carry into the work — open the full report.",
-  },
-  "needs-clarification": {
-    color: COLORS.warning,
-    label: "Needs clarification",
-    means: "A person has to answer something first. The scheduler will not run it until it is cleared.",
-  },
-  blocked: {
-    color: COLORS.danger,
-    label: "Blocked",
-    means: "Work cannot start at all — a missing dependency, or a contradiction only the client can resolve.",
-  },
-};
-
 // Where the developer's claim on a ticket stands. `mine` has no pill: the row's
 // own status and state columns say everything, and a badge on every ordinary
 // ticket would only make the two exceptions harder to spot.
@@ -172,7 +149,7 @@ export const CLAIM: Record<Claim, { color: string; label: string }> = {
   dropped: { color: COLORS.textDim, label: "Left sprint" },
 };
 
-export const IMPLEMENT_STATE: Record<string, { color: string; label: string }> = {
+const IMPLEMENT_STATE: Record<string, { color: string; label: string }> = {
   pending: { color: COLORS.textDim, label: "Queued" },
   running: { color: COLORS.accent, label: "Running" },
   implemented: { color: COLORS.indigo, label: "Draft PR" },
@@ -205,42 +182,6 @@ export function stateOf(t: PlannedRow, status: string): { color: string; label: 
   return IMPLEMENT_STATE[t.implementState] ?? IMPLEMENT_STATE.pending;
 }
 
-/**
- * What the Review column says about one row.
- *
- * A column of its own rather than another branch inside `stateOf()`. The two
- * answer questions about different moments and both stay true at once: a
- * released ticket whose review is being resolved is still released, and folding
- * the second fact into the first is exactly the mistake that left a released
- * ticket reading "Draft PR" until State was split from the release columns.
- *
- * `spin` is the live half. A pill alone cannot say whether "Fixing" is this
- * second or a stale row, which is the same reason the State column carries one.
- */
-export function reviewOf(t: PlannedRow): { color: string; label: string; spin: boolean } | null {
-  // Nothing is under review until a reviewer has been told there is something to
-  // review. Before release the pull request is a draft nobody has been sent.
-  if (!t.prPublished) return null;
-  switch (t.reviewState) {
-    case "running":
-      return { color: COLORS.accent, label: "Fixing", spin: true };
-    case "failed":
-      return { color: COLORS.danger, label: "Fix failed", spin: false };
-    case "needs-human":
-      return { color: COLORS.warning, label: "Needs you", spin: false };
-    case "resolved":
-      return {
-        color: t.openComments > 0 ? COLORS.warning : COLORS.success,
-        label: `Replied ${t.threadsReplied}`,
-        spin: false,
-      };
-    default:
-      return t.openComments > 0
-        ? { color: COLORS.warning, label: `${t.openComments} open`, spin: false }
-        : { color: COLORS.textDim, label: "Clean", spin: false };
-  }
-}
-
 export const hours = (h: number) => (Math.round(h * 10) / 10).toString() + "h";
 
 /** "Mon 07 Sep" — the weekday is the part a release calendar is read for. */
@@ -249,10 +190,6 @@ export function dayLabel(iso: string): string {
   const d = new Date(iso + "T00:00:00.000Z");
   return d.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short", timeZone: "UTC" });
 }
-
-// The triage column carries the override control next to its verdict, so it is
-// the one that has to fit two things rather than one.
-const GRID = "44px 1fr 60px 68px 132px 106px 104px 104px 176px";
 
 /**
  * Where a ticket actually lives, when that is not the iteration on screen.

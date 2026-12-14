@@ -183,8 +183,8 @@ export function Bullets({ items }: { items: ReactNode[] }) {
  *  and System Check both listen and re-run their preflight fetch. */
 export const SKILLS_CHANGED_EVENT = "te:skills-changed";
 
-export function SkillInstallerSlot({ pack }: { pack?: "skills" | "agents" }) {
-  return <SkillInstaller pack={pack} onChanged={() => window.dispatchEvent(new Event(SKILLS_CHANGED_EVENT))} />;
+export function SkillInstallerSlot() {
+  return <SkillInstaller onChanged={() => window.dispatchEvent(new Event(SKILLS_CHANGED_EVENT))} />;
 }
 
 export function Code({ children }: { children: ReactNode }) {
@@ -281,7 +281,7 @@ export function AccessDiagram({ providerLabel = "Azure DevOps" }: { providerLabe
         {legendRow(COLORS.accent, "1", "The app's connection", <>on the <strong style={{ color: COLORS.text }}>Settings</strong> page</>, <><strong style={{ color: COLORS.text }}>Test connection</strong></>)}
         {legendRow(COLORS.indigo, "2", "Claude's own access", <>with <Code>claude mcp add</Code>, or by leaving <em>Manage MCP</em> on</>, <>System Check&apos;s <strong style={{ color: COLORS.text }}>deep check</strong></>)}
         <span style={{ fontSize: FONT.sm, color: COLORS.textMuted, lineHeight: 1.6, marginTop: "2px" }}>
-          A green connection test only proves lane 1. If lane 2 is missing, a run still starts — then spends tokens and fails the moment the skill tries to read the ticket.
+          A green connection test only proves lane 1. If lane 2 is missing, a run still starts — then spends tokens and fails the moment the agent tries to read the ticket.
         </span>
       </div>
     </div>

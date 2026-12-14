@@ -17,7 +17,7 @@ import { resolveCredential } from "./providerCredentials";
 import { DEFAULT_PROVIDER, type ProviderId } from "./providers";
 import type { TicketScope } from "./ticketScope";
 
-export type TicketLoadResult = {
+type TicketLoadResult = {
   tickets: Ticket[];
   sprint: string; // current sprint / context label for the header ("" off the sprint scope)
   connected: boolean; // whether the provider is actually wired up
@@ -112,7 +112,7 @@ export async function loadTickets(
  * issues carry no iteration, so "outside the sprint" has no meaning there and
  * every issue would come back as out-of-sprint work.
  */
-export type MySprintLoad = TicketLoadResult & {
+type MySprintLoad = TicketLoadResult & {
   /** The iteration on its own — what "N of the team's M tickets" counts. */
   sprintTickets: Ticket[];
   /** The developer's open tickets found outside the iteration. */
@@ -197,7 +197,7 @@ export async function loadMyOpenTickets(
   }
 }
 
-export type SprintCycle = {
+type SprintCycle = {
   anchorProject: string;
   sprint: string;
   startDate: string;
@@ -295,7 +295,7 @@ export async function searchTickets(provider: ProviderId, query: string): Promis
   return searchWorkItems(query);
 }
 
-export type ProjectLoadResult = {
+type ProjectLoadResult = {
   projects: ProjectInfo[];
   connected: boolean;
   notice?: string;
@@ -388,7 +388,7 @@ export async function setTicketCommentReaction(
   throw new Error("Reactions are only wired for Azure DevOps.");
 }
 
-export type SprintLoadResult = {
+type SprintLoadResult = {
   // `path` is the provider's rooted iteration path and is what a ticket load
   // sends back as `sprint`. The direct Azure DevOps client has none — it
   // resolves the override by name against the team's iterations — so it stays
@@ -624,7 +624,7 @@ function summaryEntry(ticketId: string, review: ReviewData): ReviewSummaryEntry 
   };
 }
 
-export type PrReviewOutcome = { entry: ReviewSummaryEntry | null; failed: boolean };
+type PrReviewOutcome = { entry: ReviewSummaryEntry | null; failed: boolean };
 
 export async function loadPrReviews(
   provider: ProviderId,
@@ -658,7 +658,7 @@ export async function loadPrReviews(
 /** What the review bell got back. `degraded` means the answer is incomplete —
  *  the provider refused, so an empty list here is not the same
  *  claim as "nothing to review", and the UI must keep what it had. */
-export type ReviewsSummaryResult = {
+type ReviewsSummaryResult = {
   reviews: ReviewSummaryEntry[];
   degraded: boolean;
   notice?: string;
@@ -721,7 +721,7 @@ export async function loadReviewsSummary(
   return { reviews: entries, degraded, notice: degraded ? firstFailure : undefined };
 }
 
-export type DeliveryFunnel = {
+type DeliveryFunnel = {
   prCreated: number;
   merged: number;
   /** Merged without a single human review comment on the PR. */

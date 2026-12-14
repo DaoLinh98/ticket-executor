@@ -6,7 +6,7 @@ import type { LogLine } from "../types";
 import { stripAnsi } from "./format";
 
 /** Token and cost accounting of one turn, as the CLI's `result` event reports it. */
-export type TurnUsage = {
+type TurnUsage = {
   costUsd: number;
   inputTokens: number;
   outputTokens: number;
@@ -23,7 +23,7 @@ export const ZERO_USAGE: TurnUsage = {
 
 /** What `runTurn` reads and writes: the cwd the turn starts in, a log to append to,
  *  and a slot that holds the child process while it runs. */
-export type TurnLive = { cwd: string; logLines: LogLine[]; child: ChildProcess | null };
+type TurnLive = { cwd: string; logLines: LogLine[]; child: ChildProcess | null };
 
 export const turnLive = (cwd: string): TurnLive => ({ cwd, logLines: [], child: null });
 
@@ -81,7 +81,7 @@ function disablePluginArgs(cwd: string): string[] {
   return ["--settings", JSON.stringify({ enabledPlugins })];
 }
 
-export type TurnArgs = {
+type TurnArgs = {
   /** MCP config written for this turn (see lib/mcp.ts) — the app-generated
    *  provider server, or the user's own server pinned into a single-server file.
    *  Either way it is passed with --strict-mcp-config so the run sees *only* that

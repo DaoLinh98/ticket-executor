@@ -10,18 +10,18 @@ import { HISTORY_SIZES, type HistoryFilter, type HistoryPage } from "@/lib/dagen
 import type { InsightsPayload, InsightsPeriod } from "@/lib/dagent/insights";
 import type { RunListItem as RunRow, RunView } from "@/lib/dagent/view";
 
-export type ConnectionRow = {
+type ConnectionRow = {
   id: string; label: string; org: string; isActive: boolean;
   hasPat?: boolean; identityEmail?: string; identityName?: string; reviewers?: string[];
 };
 export type ConnectionsPayload = { provider: ProviderId | ""; connections: ConnectionRow[] };
-export type ProjectRow = { id?: string; name: string; [k: string]: unknown };
-export type ProjectsPayload = { projects: ProjectRow[]; error: string; notice: string };
+type ProjectRow = { id?: string; name: string; [k: string]: unknown };
+type ProjectsPayload = { projects: ProjectRow[]; error: string; notice: string };
 
 export const connectionsKey = (provider = "") => ["connections", provider] as const;
-export const projectsKey = (provider = "") => ["projects", provider] as const;
+const projectsKey = (provider = "") => ["projects", provider] as const;
 
-export const fetchConnections = async (provider = ""): Promise<ConnectionsPayload> => {
+const fetchConnections = async (provider = ""): Promise<ConnectionsPayload> => {
   const r = await fetch(provider ? `/api/connections?provider=${provider}` : "/api/connections");
   const d = await r.json();
   return {
@@ -30,7 +30,7 @@ export const fetchConnections = async (provider = ""): Promise<ConnectionsPayloa
   };
 };
 
-export const fetchProjectsPayload = async (provider = ""): Promise<ProjectsPayload> => {
+const fetchProjectsPayload = async (provider = ""): Promise<ProjectsPayload> => {
   const r = await fetch(provider ? `/api/projects?provider=${provider}` : "/api/projects");
   const d = await r.json();
   return {
@@ -67,9 +67,9 @@ export const fetchSettings = async (): Promise<SettingsPayload> => {
 };
 
 /** The Claude account's session / weekly usage (`/api/claude/usage`); `quota` is null when it cannot be read. */
-export type ClaudeUsagePayload = { account: string; quota: Quota | null };
+type ClaudeUsagePayload = { account: string; quota: Quota | null };
 
-export const CLAUDE_USAGE_KEY = ["claude-usage"] as const;
+const CLAUDE_USAGE_KEY = ["claude-usage"] as const;
 
 // Anthropic's meter, not our DB — nothing pushes it, so it is polled; focus refetches too (the default).
 export const useClaudeUsage = () =>
@@ -84,7 +84,7 @@ export const useClaudeUsage = () =>
     refetchInterval: 60_000,
   });
 
-export const CLAUDE_MODELS_KEY = ["claude-models"] as const;
+const CLAUDE_MODELS_KEY = ["claude-models"] as const;
 
 export const useClaudeModels = () =>
   useQuery({
@@ -102,7 +102,7 @@ export const useClaudeModels = () =>
 // while runs go on, so it is refetched on every visit.
 export const CLAUDE_CREDENTIALS_KEY = ["claude-credentials"] as const;
 
-export const fetchClaudeCredentials = async (): Promise<{ credentials: ClaudeCredentialView[] }> => {
+const fetchClaudeCredentials = async (): Promise<{ credentials: ClaudeCredentialView[] }> => {
   const r = await fetch("/api/claude-credentials", { cache: "no-store" });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !Array.isArray(d?.credentials)) throw new Error(d?.error || "Could not read the Claude credentials.");
@@ -126,10 +126,10 @@ export type RunListItem = {
   branch?: string;
   stepCount?: number;
 };
-export type RunsPayload = { runs: RunListItem[] };
+type RunsPayload = { runs: RunListItem[] };
 export const RUNS_KEY = ["dagent", "runs"] as const;
 
-export const fetchDagentRuns = async (): Promise<RunsPayload> => {
+const fetchDagentRuns = async (): Promise<RunsPayload> => {
   const r = await fetch("/api/dagent/runs", { cache: "no-store" });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !Array.isArray(d?.runs)) throw new Error(d?.error || "Could not read the D-Agent runs.");
@@ -160,9 +160,9 @@ export const useDagentRuns = () =>
 // by the run-list stream, which refetches every page already loaded.
 export const RUN_HISTORY_PREFIX = ["dagent", "history"] as const;
 export type RunHistoryFilter = Pick<HistoryFilter, "state" | "flow" | "q">;
-export const runHistoryKey = (f: RunHistoryFilter) => [...RUN_HISTORY_PREFIX, f.state, f.flow, f.q] as const;
+const runHistoryKey = (f: RunHistoryFilter) => [...RUN_HISTORY_PREFIX, f.state, f.flow, f.q] as const;
 
-export const fetchRunHistory = async (f: RunHistoryFilter, page: number): Promise<HistoryPage> => {
+const fetchRunHistory = async (f: RunHistoryFilter, page: number): Promise<HistoryPage> => {
   const qs = new URLSearchParams(Object.entries({ ...f, page, size: HISTORY_SIZES[0] }).filter(([, v]) => v).map(([k, v]) => [k, String(v)]));
   const r = await fetch(`/api/dagent/runs/history?${qs}`, { cache: "no-store" });
   const d = await r.json().catch(() => ({}));
@@ -184,9 +184,9 @@ export const useRunHistory = (f: RunHistoryFilter) =>
 // Insights: run cost, failure and pace metrics for one window. Refetched on focus; the page sweeps the prefix on
 // the run-list stream, so a run that ends updates the numbers without a reload.
 export const INSIGHTS_PREFIX = ["dagent", "insights"] as const;
-export const insightsKey = (period: InsightsPeriod) => [...INSIGHTS_PREFIX, period] as const;
+const insightsKey = (period: InsightsPeriod) => [...INSIGHTS_PREFIX, period] as const;
 
-export const fetchInsights = async (period: InsightsPeriod): Promise<InsightsPayload> => {
+const fetchInsights = async (period: InsightsPeriod): Promise<InsightsPayload> => {
   const r = await fetch(`/api/dagent/insights?period=${period}`, { cache: "no-store" });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d?.totals) throw new Error(d?.error || "Could not read the insights.");
@@ -249,7 +249,7 @@ export type PlanRowPayload = { planId: string; sprint: string; queuePosition: nu
 
 export const planRowKey = (ticketId: string, provider: string) => ["my-sprint", "plan-row", provider, ticketId] as const;
 
-export const fetchPlanRow = async (ticketId: string, provider: string): Promise<PlanRowPayload> => {
+const fetchPlanRow = async (ticketId: string, provider: string): Promise<PlanRowPayload> => {
   const qs = new URLSearchParams({ ticket: ticketId, provider });
   const r = await fetch(`/api/my-sprint/plan/row?${qs}`, { cache: "no-store" });
   const d = await r.json().catch(() => ({}));
@@ -263,7 +263,7 @@ export const usePlanRow = (ticketId: string, provider: string) =>
 
 export type AccountRow = { id: string; email: string; username: string; role: string; status: string; createdAt: string };
 export const USERS_KEY = ["admin-users"] as const;
-export const fetchUsers = async (): Promise<AccountRow[]> => {
+const fetchUsers = async (): Promise<AccountRow[]> => {
   const r = await fetch("/api/admin/users");
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d?.error || "Could not load users");

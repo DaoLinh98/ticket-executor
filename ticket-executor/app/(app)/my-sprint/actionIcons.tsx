@@ -26,9 +26,9 @@ export const ACTIONS = {
   overridden: { label: "Overridden", hint: "Forced ready — click to undo", variant: "success", d: "M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z M9 12l2 2 4-4" },
 } as const satisfies Record<string, { label: string; hint: string; variant: ActionVariant; d: string }>;
 
-export type ActionKey = keyof typeof ACTIONS;
+type ActionKey = keyof typeof ACTIONS;
 
-export function ActionGlyph({ action, size = 15 }: { action: ActionKey; size?: number }) {
+function ActionGlyph({ action, size = 15 }: { action: ActionKey; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d={ACTIONS[action].d} />

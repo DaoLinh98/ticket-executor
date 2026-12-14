@@ -21,7 +21,7 @@ import { onSettingsUpdated, type SettingsUpdatedDetail } from "./settingsEvents"
  * with nothing cached to bridge that beat, showed the effect as if it were on.
  * Everything below is re-reading, not first reading.
  */
-export type AppSettings = {
+type AppSettings = {
   animatedBackground: boolean;
   clickEffects: boolean;
   ringAnimation: boolean;

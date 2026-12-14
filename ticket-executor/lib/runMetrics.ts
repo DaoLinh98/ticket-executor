@@ -6,7 +6,7 @@ import { classifyFailure, type FailureClass } from "@/lib/dagent/retryPolicy";
 import { workingDays } from "@/lib/sprintPlan";
 import type { Flow } from "@/lib/dagent/types";
 
-export type MetricStep = { nodeId: string; status: string; costUsd: number };
+type MetricStep = { nodeId: string; status: string; costUsd: number };
 
 export type MetricRun = {
   id: string;
@@ -30,7 +30,7 @@ export type MetricRun = {
 /** A planned ticket's size and delivery facts; one per ticket id (the loader keeps the newest plan's row). */
 export type MetricTicket = { ticketId: string; points: number; prUrl: string; releasedAt: number | null };
 
-export type NodeMetric = {
+type NodeMetric = {
   nodeId: string;
   visits: number;
   /** Steps that errored (status `failed`). */
@@ -45,7 +45,7 @@ export type NodeMetric = {
   avgCostUsd: number;
 };
 
-export type FlowMetric = {
+type FlowMetric = {
   flow: Flow;
   runs: number;
   succeeded: number;
@@ -61,11 +61,11 @@ export type FlowMetric = {
   avgFixRounds: number | null;
 };
 
-export type FailureReason = { reason: string; cls: FailureClass; count: number };
+type FailureReason = { reason: string; cls: FailureClass; count: number };
 
 export type TicketCost = { ticketId: string; title: string; runs: number; costUsd: number; points: number | null };
 
-export type PaceVerdict = "too-few" | "faster" | "slower" | "on-pace" | "no-plan";
+type PaceVerdict = "too-few" | "faster" | "slower" | "on-pace" | "no-plan";
 
 export type Pace = {
   /** Tickets with points that reached a PR (or were released) inside the window. */
@@ -89,7 +89,7 @@ export type Insights = {
 };
 
 /** Below this many delivered tickets the pace suggestion is shown but not trusted. */
-export const PACE_MIN_SAMPLE = 3;
+const PACE_MIN_SAMPLE = 3;
 /** How far actual pace may sit from the plan's before it is called faster or slower. */
 const PACE_TOLERANCE = 0.15;
 const TOP_REASONS = 8;

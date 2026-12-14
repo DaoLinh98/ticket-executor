@@ -371,7 +371,7 @@ export type StartInput = {
   seed?: Record<string, Record<string, unknown>>;
 };
 
-export type StartResult = { ok: true; runId: string } | { ok: false; error: string; status: number; gates: GateResult[] };
+type StartResult = { ok: true; runId: string } | { ok: false; error: string; status: number; gates: GateResult[] };
 
 class Refused extends Error {
   constructor(message: string, readonly status: number) {

@@ -92,7 +92,7 @@ export function isReviewable(status: string): boolean {
   return REVIEWABLE_STATES.has((status ?? "").trim().toLowerCase());
 }
 
-export type ActionInfo = { label: string };
+type ActionInfo = { label: string };
 
 // Maps the effective ticket status to the runnable action's label.
 // Returns null when no action applies for that status (button is gated).

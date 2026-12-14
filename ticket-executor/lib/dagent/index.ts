@@ -103,7 +103,7 @@ export async function listRunHistory(filter: HistoryFilter): Promise<HistoryPage
   });
 }
 
-export type RunOutcome = {
+type RunOutcome = {
   id: string;
   flow: Flow;
   state: string;

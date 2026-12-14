@@ -7,7 +7,7 @@ import { COLORS, FONT, dropdownPanelStyle, fieldInput, ringBorder } from "@/lib/
 import { useBoltsContext } from "./BoltsContext";
 import { MenuPanel } from "./MenuPanel";
 
-export type SelectOption = string | { value: string; label: string };
+type SelectOption = string | { value: string; label: string };
 
 // Themed, non-creatable dropdown — same button+panel pattern as the ticket
 // status dropdown (dropdownPanelStyle-based menu), reused for the ticket-list

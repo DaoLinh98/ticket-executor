@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 // The breakpoint the responsive layer in globals.css uses. Kept here as the one
 // place JS reads it, so the two cannot drift apart.
-export const MOBILE_QUERY = "(max-width: 900px)";
+const MOBILE_QUERY = "(max-width: 900px)";
 
 type MobileNav = { open: boolean; setOpen: (open: boolean) => void };
 

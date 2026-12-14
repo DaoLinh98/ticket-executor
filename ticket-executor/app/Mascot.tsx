@@ -19,7 +19,7 @@ function Sparkle({ x, y, r, className }: { x: number; y: number; r: number; clas
 const D_OUTER = "M15 8H36C51 8 60 18 60 31C60 45 50 56 34 56H5L13 41Z";
 const D_COUNTER = "M28 21H34C41 21 46 25.5 46 32C46 38.5 41 43 34 43H23Z";
 
-export function DMark({ size = 34, animated = true, mono = false }: { size?: number; animated?: boolean; mono?: boolean }) {
+function DMark({ size = 34, animated = true, mono = false }: { size?: number; animated?: boolean; mono?: boolean }) {
   const id = useId().replace(/:/g, "");
   return (
     <svg

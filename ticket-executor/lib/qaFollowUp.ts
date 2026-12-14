@@ -105,7 +105,7 @@ export function dueForAnalysis(c: { status: string; signalAt: Date | null }, aut
 
 export type FindingKind = "question" | "defect" | "not-defect" | "needs-info" | "new-scope" | "acknowledgement";
 
-export const FINDING_KINDS: readonly FindingKind[] = ["question", "defect", "not-defect", "needs-info", "new-scope", "acknowledgement"];
+const FINDING_KINDS: readonly FindingKind[] = ["question", "defect", "not-defect", "needs-info", "new-scope", "acknowledgement"];
 
 export type Finding = {
   finding: string;

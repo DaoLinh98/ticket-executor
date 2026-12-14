@@ -29,12 +29,12 @@ import {
 } from "./schemas";
 import { END, FAIL, NEEDS_INPUT, NEEDS_REVIEW, TERMINALS, type AgentNode, type Ctx, type Edge, type Flow, type Graph, type Node, type NodeResult } from "./types";
 
-export const GRAPH_ID = "dagent-implement-v4";
-export const REVIEW_GRAPH_ID = "dagent-fix-review-v2";
-export const QA_GRAPH_ID = "dagent-fix-qa-v4";
+const GRAPH_ID = "dagent-implement-v4";
+const REVIEW_GRAPH_ID = "dagent-fix-review-v2";
+const QA_GRAPH_ID = "dagent-fix-qa-v4";
 export const MAX_FIX_ATTEMPTS = 5;
 export const MAX_PLAN_ATTEMPTS = 2;
-export const MAX_PRE_PUBLISH = 3;
+const MAX_PRE_PUBLISH = 3;
 export const MAX_HOPS = 60;
 /** A parked run that resumes reaches an ending again; each one gets its own recap, and the newest is the one shown. */
 export const MAX_RECAPS = 3;
@@ -119,8 +119,6 @@ const fixed: Edge = (c, r) => {
   if (r.ok && b.is) return { to: "reflect", reason: `blocked: ${b.reason || "no reason given"}` };
   return delivered(c, r);
 };
-
-const passOn = (to: string, ok: string): Edge => (_c, r) => (r.ok ? { to, reason: ok } : { to: FAIL, reason: r.error || "check failed" });
 
 const count = (v: unknown) => (Array.isArray(v) ? v.length : 0);
 
@@ -401,7 +399,7 @@ export function flowOf(graphId: string): Flow {
   return (Object.keys(GRAPHS) as Flow[]).find((f) => GRAPHS[f].id === graphId || LEGACY[f].some((g) => g.id === graphId)) ?? "implement";
 }
 
-export type NodeOutline = {
+type NodeOutline = {
   id: string;
   label: string;
   phase: string;

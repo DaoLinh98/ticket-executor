@@ -6,7 +6,7 @@ import { getOrCreateSetting } from "../settings";
 import { overBudget } from "../runMetrics";
 
 /** Lifetime D-Agent spend per ticket. */
-export async function ticketSpend(ticketIds: string[]): Promise<Record<string, number>> {
+async function ticketSpend(ticketIds: string[]): Promise<Record<string, number>> {
   if (!ticketIds.length) return {};
   const runs = await prisma.dagentRun.findMany({
     where: { ticketId: { in: ticketIds } },

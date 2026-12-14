@@ -13,7 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { decryptSecret, encryptSecret } from "@/lib/crypto";
 import { NO_IDENTITY, type DevIdentity } from "@/lib/identity";
 
-export type ResolvedCredential = {
+type ResolvedCredential = {
   /** Organization / base URL, the shape `parseAdoUrl()` accepts. */
   org: string;
   /** Decrypted PAT. Empty when nothing usable is configured. */

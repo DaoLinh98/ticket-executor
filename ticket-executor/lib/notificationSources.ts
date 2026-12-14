@@ -15,7 +15,7 @@ import { loadPullRequestInbox, loadReviewsSummary, loadTicketActivity, normalize
 import type { ProviderId } from "@/lib/providers";
 import type { PullRequestBrief, TicketActivity } from "@/lib/types";
 
-export type NotificationSources = {
+type NotificationSources = {
   automation: Awaited<ReturnType<typeof automationSources>>;
   pullRequests: PullRequestSource[];
   ticketActivity: TicketActivity[];

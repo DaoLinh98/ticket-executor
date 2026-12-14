@@ -61,7 +61,7 @@ const moved = (a: QuotaWindow | null, b: QuotaWindow | null): number | null => {
 };
 
 /** What one step spent, in points of each window; null when either reading is missing. */
-export type QuotaSpent = { session: number | null; week: number | null };
+type QuotaSpent = { session: number | null; week: number | null };
 
 export function quotaSpent(start: Quota | null, end: Quota | null): QuotaSpent | null {
   if (!start || !end) return null;

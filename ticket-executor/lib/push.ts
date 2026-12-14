@@ -31,7 +31,7 @@ import { prisma } from "@/lib/prisma";
 /** What the service worker is handed. Kept small on purpose — a push payload
  *  has a hard size limit and everything here is already on screen once the app
  *  opens; this is a headline and an address, not a copy of the notification. */
-export type PushPayload = {
+type PushPayload = {
   title: string;
   body: string;
   /** Where a tap should land, as an app-relative path. */

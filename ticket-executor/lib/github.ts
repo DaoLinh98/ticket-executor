@@ -17,10 +17,10 @@ const TTL = {
   statusOptions: 3600,
 } as const;
 
-export const GITHUB_CACHE_PREFIX = "gh:";
+const GITHUB_CACHE_PREFIX = "gh:";
 
 // Parse "https://github.com/owner/repo" (or ".../owner/repo/...") into owner+repo.
-export function parseRepo(url: string): { owner: string; repo: string } | null {
+function parseRepo(url: string): { owner: string; repo: string } | null {
   try {
     const u = new URL(url);
     const parts = u.pathname.split("/").filter(Boolean);
@@ -420,7 +420,7 @@ function githubHeaders(token: string): Record<string, string> {
 
 // The repo's real "status: X" labels (see statusFromIssue above) — empty when the repo
 // doesn't use that convention, so the UI can gracefully fall back to open/closed only.
-export async function getGithubStatusLabelOptions(
+async function getGithubStatusLabelOptions(
   repoUrl: string,
   token: string,
 ): Promise<string[]> {
@@ -450,7 +450,7 @@ export async function getGithubStatusLabelOptions(
 
 // Swap the issue's "status: X" label for the new one — a real write to GitHub, not a
 // local-only override. Other labels (type, etc.) are left untouched.
-export async function updateGithubIssueStatus(
+async function updateGithubIssueStatus(
   repoUrl: string,
   token: string,
   issueNumber: string,

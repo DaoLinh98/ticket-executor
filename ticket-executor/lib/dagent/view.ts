@@ -41,7 +41,7 @@ export type RunRow = {
   endedAt: Date | null;
 };
 
-export type StepRow = {
+type StepRow = {
   id: string;
   nodeId: string;
   attempt: number;
@@ -62,13 +62,13 @@ export type StepRow = {
   endedAt: Date | null;
 };
 
-export type TransitionRow = { seq: number; fromNode: string; toNode: string; reason: string; createdAt: Date };
+type TransitionRow = { seq: number; fromNode: string; toNode: string; reason: string; createdAt: Date };
 
-export type ArtifactRow = { kind: string; body: string; createdAt: Date };
+type ArtifactRow = { kind: string; body: string; createdAt: Date };
 
 export type Live = { stepId: string; logs: LogEntry[] } | null;
 
-export type TicketView = { id: string; title: string; url: string; provider: string; project: string; rootRepo: string };
+type TicketView = { id: string; title: string; url: string; provider: string; project: string; rootRepo: string };
 
 /** `newest`: no later run exists for the ticket — only that run may be retried or cancelled.
  *  `retryOf`: the run this one retried ("" for a first run); `planMd`: the run's last plan artifact — a retry

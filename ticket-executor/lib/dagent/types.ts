@@ -11,7 +11,7 @@ export const NEEDS_REVIEW = "NEEDS_REVIEW";
 
 export const TERMINALS = [END, FAIL, NEEDS_INPUT, NEEDS_REVIEW];
 
-export type Target = string;
+type Target = string;
 
 /** `evidence` / `expected` come only from the reviewer, so the fixer starts from its proof instead of re-diagnosing. */
 export type Refusal = { source: string; file: string; issue: string; evidence?: string; expected?: string };
@@ -91,7 +91,7 @@ export type AgentNode = NodeBase & {
   input?: (c: Ctx) => Refusal[];
 };
 
-export type CheckNode = NodeBase & { kind: "check" | "harness" };
+type CheckNode = NodeBase & { kind: "check" | "harness" };
 
 export type Node = AgentNode | CheckNode;
 

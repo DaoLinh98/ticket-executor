@@ -6,7 +6,7 @@
 import { prisma, requireUserId } from "@/lib/prisma";
 import { REPORT_TASKS, emptyDraft, emptyTasks, type ReportDraftState } from "@/lib/report";
 
-export type DraftKey = {
+type DraftKey = {
   provider: string;
   org: string;
   /** `YYYY-MM-DD`. */

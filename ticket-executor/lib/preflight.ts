@@ -11,7 +11,6 @@
 
 import { spawnSync } from "child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "fs";
-import { homedir } from "os";
 import path from "path";
 import { prisma } from "./prisma";
 import { parseAdoUrl } from "./ado";
@@ -129,11 +128,11 @@ async function environmentChecks(deep: boolean): Promise<Check[]> {
   // --- migrations applied ---
   if (dbUp) {
     try {
-      const rows = await prisma.$queryRaw<{ migration_name: string; finished_at: Date | null }[]>`
-        SELECT migration_name, finished_at FROM "_prisma_migrations"
+      const rows = await prisma.$queryRaw<{ migration_name: string; finished_at: Date | null; rolled_back_at: Date | null }[]>`
+        SELECT migration_name, finished_at, rolled_back_at FROM "_prisma_migrations"
       `;
       const applied = rows.filter((r) => r.finished_at !== null).length;
-      const unfinished = rows.filter((r) => r.finished_at === null).map((r) => r.migration_name);
+      const unfinished = rows.filter((r) => r.finished_at === null && r.rolled_back_at === null).map((r) => r.migration_name);
       let onDisk = 0;
       try {
         onDisk = readdirSync(path.join(process.cwd(), "prisma", "migrations"))

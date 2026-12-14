@@ -79,7 +79,7 @@ export type LogLine = {
 };
 
 // One file a commit touched, with its unified diff — powers the Commits tab's file-change popup.
-export type FileChange = {
+type FileChange = {
   path: string;
   changeType: "added" | "modified" | "deleted" | "renamed";
   diff: string;
@@ -101,7 +101,7 @@ export type PullRequestOverview = {
 
 /** One reviewer's standing on a pull request. `vote` is the provider's own
  *  scale, not a normalized one — see `VOTE` in `lib/notifications.ts`. */
-export type PullRequestReviewer = {
+type PullRequestReviewer = {
   /** Empty for a *team* reviewer, which carries a `vstfs:///…` descriptor
    *  instead of an address. A person added only through a team therefore cannot
    *  be matched by identity. */

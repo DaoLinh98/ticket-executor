@@ -41,7 +41,6 @@ const TTL = {
   commits: 60,
   // A commit's own diff cannot change; only the list of commits can.
   commitFiles: 86_400,
-  prDraft: 15,
   activePullRequests: 60,
 } as const;
 
@@ -70,7 +69,6 @@ async function invalidatePullRequests(org: string): Promise<void> {
   await Promise.all([
     invalidatePrefix(`${ADO_CACHE_PREFIX}review:${org}:`),
     invalidatePrefix(`${ADO_CACHE_PREFIX}prOutcome:${org}:`),
-    invalidatePrefix(`${ADO_CACHE_PREFIX}prDraft:${org}:`),
     invalidatePrefix(`${ADO_CACHE_PREFIX}activePrs:${org}`),
   ]);
 }
@@ -82,7 +80,7 @@ async function invalidatePullRequests(org: string): Promise<void> {
 // the 45s review poll overlap) and shared mutable state would let one call's
 // empty project clobber another's mid-await, producing `.../org//_apis/...`
 // (double slash → 404).
-export type AdoCreds = { org: string; pat: string };
+type AdoCreds = { org: string; pat: string };
 
 // Full per-call context: org + PAT (constant for the connection) plus the
 // project scope for this specific call (empty for org-level endpoints).
@@ -251,23 +249,6 @@ function isHtml(value: string): boolean {
   return /<\/?(p|div|br|ul|ol|li|h[1-6]|table|img|span|strong|b|em|i|a|pre|code|blockquote)\b[^>]*>/i.test(value);
 }
 
-/** Convert ADO rich-text (HTML) to readable plain text. */
-function htmlToText(html: string): string {
-  if (!html) return "";
-  return html
-    .replace(/<\s*br\s*\/?>/gi, "\n")
-    .replace(/<\/\s*(p|div|li|tr|h[1-6])\s*>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
-
 function lastAreaSegment(areaPath: string): string {
   if (!areaPath) return "";
   const parts = areaPath.split("\\");
@@ -290,7 +271,7 @@ export async function listProjects(): Promise<ProjectInfo[]> {
   });
 }
 
-export type IterationInfo = {
+type IterationInfo = {
   id: string;
   name: string;
   timeFrame?: "past" | "current" | "future";
@@ -1326,7 +1307,7 @@ export async function getPullRequestReview(
 // ---- Dashboard delivery funnel ----
 
 /** What became of one PR the engine opened. */
-export type PrOutcome = { merged: boolean; abandoned: boolean; reviewComments: number };
+type PrOutcome = { merged: boolean; abandoned: boolean; reviewComments: number };
 
 // Parse a PR URL the engine recorded back into a ref. Unlike the review/commits
 // path there's no work-item lookup here: the dashboard already has the URL, and
@@ -1518,20 +1499,6 @@ export async function getCommitFileChanges(ticketId: string, sha: string, fallba
 //
 // Every one of them is safe to call twice. A release that half-succeeded is
 // retried, and a retry must not be a second event for the reviewer.
-
-/** Is this pull request still a draft? `null` when the PR cannot be read at all,
- *  which the caller must not confuse with "already published". */
-export async function isPullRequestDraft(prUrl: string): Promise<boolean | null> {
-  const creds = await loadCreds();
-  // The shortest TTL in the table: this gates a release, and the answer flips
-  // exactly once per pull request. `publishPullRequest` drops the key itself,
-  // so the window only ever covers somebody publishing outside the app.
-  return cached(`${ADO_CACHE_PREFIX}prDraft:${creds.org}:${prUrl}`, TTL.prDraft, async () => {
-    const found = await quickPullRequest(creds, prUrl);
-    if (!found) return null;
-    return !!(found.raw as { isDraft?: boolean }).isDraft;
-  });
-}
 
 /**
  * Publish a draft pull request.

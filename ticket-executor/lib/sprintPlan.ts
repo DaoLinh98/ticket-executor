@@ -191,7 +191,7 @@ const claimOf = (input: PlanInput): Claim => input.claim ?? "mine";
 
 // ---- sizing ----
 
-export function pointsOf(input: PlanInput): number {
+function pointsOf(input: PlanInput): number {
   if (typeof input.points === "number" && input.points > 0) return input.points;
   return input.ticket.storyPoints ?? 0;
 }
@@ -213,7 +213,7 @@ export function ticketHours(input: PlanInput, cfg: PlanConfig): number {
 
 // ---- summary ----
 
-export type SprintSummary = {
+type SprintSummary = {
   ticketCount: number;
   totalPoints: number;
   donePoints: number;
@@ -506,7 +506,7 @@ export function releasesOn(plan: SprintPlanResult, day: string): PlannedTicket[]
 // ---- putting a stopped ticket back in the queue ----
 
 /** The state of one plan row, as far as retrying it is concerned. */
-export type RetryFacts = {
+type RetryFacts = {
   implementState: string;
   /** A pull request this row already produced. */
   prUrl: string;
@@ -636,7 +636,7 @@ export function planDiff(
   return diff;
 }
 
-export type Forecast = {
+type Forecast = {
   velocity: number;
   projectedDay: string;
   slipDays: number;

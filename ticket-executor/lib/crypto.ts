@@ -15,10 +15,6 @@ function key(): Buffer {
   return createHash("sha256").update(raw, "utf8").digest();
 }
 
-export function isEncrypted(stored: string | null | undefined): boolean {
-  return !!stored && stored.startsWith(PREFIX);
-}
-
 export function encryptSecret(plain: string): string {
   if (!plain) return plain;
   const k = key();

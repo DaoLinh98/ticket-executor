@@ -85,7 +85,7 @@ export const REPORT_TASKS = [
   { id: "investigation", label: "Investigation & proposed solutions" },
 ] as const;
 
-export type ReportTaskId = (typeof REPORT_TASKS)[number]["id"];
+type ReportTaskId = (typeof REPORT_TASKS)[number]["id"];
 
 export function emptyTasks(): ReportDraftState["tasks"] {
   return Object.fromEntries(

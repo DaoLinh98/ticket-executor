@@ -24,7 +24,7 @@ import {
   type BannerAction,
 } from "@/lib/workflow/present";
 import type { FlowNodeDef, GateResult, LifecycleStage } from "@/lib/workflow/types";
-import type { RunListItem, RunView } from "@/lib/dagent/view";
+import type { RunListItem } from "@/lib/dagent/view";
 import PageHeader from "../../(app)/PageHeader";
 import ConfirmDialog from "../../(app)/my-sprint/ConfirmDialog";
 import AnswerDialog from "./AnswerDialog";

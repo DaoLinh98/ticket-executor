@@ -9,7 +9,7 @@ import LoadingRing from "../../ticket-executor/LoadingRing";
 import SkillInstaller from "../../SkillInstaller";
 import { useBoltsContext } from "../../BoltsContext";
 import { COLORS, FONT, card, clipCorner, ctaButtonStyle, fieldLabel, pill, tintedCard } from "@/lib/ui";
-import type { Check, CheckGroup, CheckStatus, PreflightResult } from "@/lib/preflight";
+import type { Check, CheckGroup, CheckStatus } from "@/lib/preflight";
 import ProviderBadge from "../ProviderBadge";
 import PageHeading from "../PageHeading";
 import PageBanner from "../PageBanner";
@@ -22,7 +22,7 @@ const GROUPS: { id: CheckGroup; title: string; blurb: string }[] = [
   { id: "environment", title: "ENVIRONMENT", blurb: "Local tooling and database the app itself needs." },
   { id: "agents", title: "AGENTS", blurb: "The subagents a D-Agent workflow run spawns. They live in ~/.claude/agents; this repo ships a copy you can install from here." },
   { id: "connection", title: "PROVIDER CONNECTION", blurb: "The organization-level connection tickets are read from." },
-  { id: "agent-access", title: "CLAUDE'S PROVIDER ACCESS", blurb: "How the Claude CLI itself reaches the provider — its MCP path, separate from the app's connection above. Without it a skill cannot read the ticket." },
+  { id: "agent-access", title: "CLAUDE'S PROVIDER ACCESS", blurb: "How the Claude CLI itself reaches the provider — its MCP path, separate from the app's connection above. Without it an agent cannot read the ticket." },
   // No "repo" section: Root repo belongs to a ticket, not to this page. It is
   // validated per run by the D-Agent admission (lib/dagent startRun) before the CLI starts.
 ];
@@ -213,7 +213,7 @@ function SystemCheckPageInner() {
                     {rows.map((c) => <CheckRow key={c.id} c={c} />)}
                     {/* The agents ship in this repo, so this group is the one
                         thing on this page the user can fix without leaving it. */}
-                    {g.id === "agents" && <SkillInstaller pack="agents" onChanged={() => load()} />}
+                    {g.id === "agents" && <SkillInstaller onChanged={() => load()} />}
                   </div>
                 </div>
               );
