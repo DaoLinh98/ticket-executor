@@ -87,11 +87,11 @@ async function releaseRetriesExhausted(planId: string, ticketId: string): Promis
   return true;
 }
 
-/** How long after a review run finishes before its ticket may be looked at
- *  again. The run has just pushed commits and written replies; the provider
- *  needs a moment to settle, and re-reading inside that window mostly returns
- *  the run's own writes. */
-const REVIEW_COOLDOWN_MS = 10 * 60_000;
+/** How long after a review run's fix is pushed (`reviewedAt`; run end when it
+ *  pushed nothing) before its ticket may be looked at again. The push sets off a
+ *  re-review (CodeRabbit) and the run writes replies; the provider needs a moment
+ *  to settle, and re-reading inside that window mostly returns the run's own writes. */
+const REVIEW_COOLDOWN_MS = 5 * 60_000;
 
 /** How often one plan's released tickets are polled for new review comments.
  *
@@ -1032,7 +1032,8 @@ async function reconcileReviews(): Promise<void> {
         reviewRounds: rounds,
         threadsReplied: replied,
         threadsResolved: resolved,
-        reviewedAt: new Date(),
+        // The cooldown runs from the push, not from this reconcile a tick or two later.
+        reviewedAt: run.pushedAt ?? new Date(),
         reviewError: answered ? "" : run.endReason || run.state,
       },
     });

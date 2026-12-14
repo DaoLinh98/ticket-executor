@@ -116,6 +116,8 @@ export type RunOutcome = {
    *  threadsResolved), `noChange` — the run succeeded with nothing to publish (already delivered, or implement
    *  changed nothing) — and `needsReview`, the reason a run that ended on NEEDS_REVIEW wants a look ("" otherwise). */
   output: Record<string, unknown>;
+  /** When the `respond` step that pushed a fix ended — the push is its first act — or null when nothing was pushed. */
+  pushedAt: Date | null;
 };
 
 /** How D-Agent runs stand, for Flow Runner's reconcile — read from the runs and their validated step outputs. */
@@ -126,12 +128,14 @@ export async function runOutcomes(ids: string[]): Promise<RunOutcome[]> {
     prisma.dagentStep.findMany({
       where: { runId: { in: ids }, nodeId: { in: ["qaTriage", "publish", "respond"] }, status: "succeeded" },
       orderBy: { startedAt: "asc" },
-      select: { runId: true, nodeId: true, output: true },
+      select: { runId: true, nodeId: true, output: true, endedAt: true },
     }),
     prisma.dagentTransition.findMany({ where: { runId: { in: ids }, toNode: NEEDS_REVIEW }, select: { runId: true, reason: true } }),
   ]);
   return rows.map((r) => {
     const out = (nodeId: string) => (steps.filter((s) => s.runId === r.id && s.nodeId === nodeId).pop()?.output ?? {}) as Record<string, unknown>;
+    const respond = steps.filter((s) => s.runId === r.id && s.nodeId === "respond").pop();
+    const pushedAt = (respond?.output as Record<string, unknown> | null)?.pushed === true ? respond?.endedAt ?? null : null;
     const prs = Array.isArray(out("publish").prs) ? (out("publish").prs as { prUrl?: string }[]) : [];
     return {
       id: r.id,
@@ -147,6 +151,7 @@ export async function runOutcomes(ids: string[]): Promise<RunOutcome[]> {
         noChange: r.state === "succeeded" && (r.currentNodeId === "readiness" || r.currentNodeId === "implement"),
         needsReview: r.state === "succeeded" ? reviews.find((t) => t.runId === r.id)?.reason ?? "" : "",
       },
+      pushedAt,
     };
   });
 }
