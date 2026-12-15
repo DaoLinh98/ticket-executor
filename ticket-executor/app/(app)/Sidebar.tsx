@@ -96,20 +96,6 @@ const NAV: NavItem[] = [
   },
 ];
 
-// Shown to admins only (the layout passes `isAdmin`), after the static entries.
-const USERS_NAV: NavItem = {
-  href: "/users",
-  label: "Users",
-  desktopOnly: true,
-  icon: (
-    <>
-      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-    </>
-  ),
-};
-
 // A label that fades and narrows instead of unmounting, so the rail's width
 // transition has something to reveal rather than text that vanishes on the
 // first frame. `inert`-style: invisible and unclickable once collapsed.
@@ -122,9 +108,7 @@ function collapseFade(collapsed: boolean, maxWidth: number, vertical = false): C
   };
 }
 
-// `isAdmin` comes from the layout, which reads the session on the server; it adds the
-// Users (account approval) entry.
-export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
+export default function Sidebar() {
   const pathname = usePathname();
   const { fireBoltFromEvent } = useBoltsContext();
   const { theme, toggle: toggleTheme } = useTheme();
@@ -238,7 +222,7 @@ export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
 
       {/* Nav */}
       <nav style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-        {[...NAV, ...(isAdmin ? [USERS_NAV] : [])].filter((item) => !(item.desktopOnly && isMobile)).map((item) => {
+        {NAV.filter((item) => !(item.desktopOnly && isMobile)).map((item) => {
           const active = isActive(item.href);
           const baseStyle: CSSProperties = {
             display: "flex",
@@ -314,39 +298,6 @@ export default function Sidebar({ isAdmin = false }: { isAdmin?: boolean }) {
             : <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>}
         </svg>
         <span style={collapseFade(railCollapsed, 160)}>{theme === "light" ? "Dark mode" : "Light mode"}</span>
-      </button>
-
-      {/* Logout */}
-      <button
-        onClick={async (e) => {
-          fireBoltFromEvent(e);
-          await fetch("/api/auth/logout", { method: "POST" }).catch(() => { });
-          window.location.href = "/login";
-        }}
-        title={railCollapsed ? "Log out" : undefined}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "flex-start",
-          gap: "11px",
-          height: "40px",
-          padding: railCollapsed ? "0 0 0 11px" : "0 13px",
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          fontSize: FONT.base,
-          fontWeight: 600,
-          color: COLORS.textDim,
-          cursor: "pointer",
-          border: "1.5px solid var(--te-btn-outline-border)",
-          background: "transparent",
-          clipPath: clipCorner(8),
-          transition: "color .15s, border-color .15s, padding .38s var(--te-ease-expo)",
-        }}
-      >
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flex: "0 0 auto" }}>
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" />
-        </svg>
-        <span style={collapseFade(railCollapsed, 160)}>Log out</span>
       </button>
       </aside>
     </>

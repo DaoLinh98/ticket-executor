@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma, requireUserId } from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 import { publicKey, pushEnabled } from "@/lib/push";
 
 export const runtime = "nodejs";
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
 
   const label = (body.label ?? "").slice(0, 80);
   await prisma.pushSubscription.upsert({
-    where: { userId_endpoint: { userId: await requireUserId(), endpoint } },
+    where: { endpoint },
     update: { p256dh, auth, label },
     create: { endpoint, p256dh, auth, label },
   });

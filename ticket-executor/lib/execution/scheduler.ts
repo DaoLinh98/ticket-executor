@@ -25,8 +25,7 @@ import type { Prisma } from "@prisma/client";
 import { hasIdentity, isSamePerson } from "../identity";
 import { claimSprint } from "../sprintClaim";
 import { deliverablesOnly, isoDay } from "../sprintPlan";
-import { prisma, requireUserId } from "../prisma";
-import { withAllUsers, withUser } from "../userContext";
+import { prisma } from "../prisma";
 import { resolveCredential } from "../providerCredentials";
 import { cycleSince, loadMyOpenTickets, loadMySprintTickets, loadPrReviews, normalizeProvider } from "../tickets";
 import { logAutomation, rememberSprint, retryPlannedTicket } from "./planStore";
@@ -126,7 +125,7 @@ export type TickReport = {
  * exactly this, and a scheduler whose only trigger is the passage of time is one
  * nobody can check.
  */
-export async function tick(now = new Date(), onlyUser?: string): Promise<TickReport> {
+export async function tick(now = new Date()): Promise<TickReport> {
   const report: TickReport = { plans: 0, implementStarted: 0, reviewStarted: 0, released: 0, skipped: 0, aborted: 0, watched: 0 };
   await prisma.$transaction(
     async (tx) => {
@@ -134,38 +133,18 @@ export async function tick(now = new Date(), onlyUser?: string): Promise<TickRep
         SELECT pg_try_advisory_xact_lock(${TICK_LOCK}::bigint) AS locked
       `;
       if (!locked) return;
-      await runTick(now, report, onlyUser);
+      await runTick(now, report);
     },
     { timeout: TICK_TX_TIMEOUT_MS, maxWait: 5_000 }
   );
   return report;
 }
 
-/** The users who have a plan (of that status, else of any): the accounts the scheduler works for. */
-async function planOwners(status?: string): Promise<{ userId: string }[]> {
-  // Awaited inside: a Prisma query is lazy and runs on `.then()`, which must happen within the context.
-  return withAllUsers(async () =>
-    await prisma.sprintPlan.findMany({ where: status ? { status } : {}, select: { userId: true }, distinct: ["userId"] })
-  );
-}
-
-/** One pass per account: each user's plans are acted on as that user (their own credentials, settings and slots). */
-async function runTick(now: Date, report: TickReport, onlyUser?: string): Promise<void> {
-  const owners = onlyUser ? [{ userId: onlyUser }] : await planOwners("active");
-  for (const { userId } of owners) {
-    try {
-      await withUser(userId, () => runUserTick(now, report));
-    } catch (err) {
-      console.error(`[scheduler] tick failed for user ${userId}:`, err);
-    }
-  }
-}
-
-async function runUserTick(now: Date, report: TickReport): Promise<void> {
+async function runTick(now: Date, report: TickReport): Promise<void> {
   await rolloverPlans(now);
 
   const plans = await prisma.sprintPlan.findMany({ where: { status: "active" } });
-  report.plans += plans.length;
+  report.plans = plans.length;
   const today = isoDay(now);
 
   for (const plan of plans) {
@@ -1070,22 +1049,11 @@ export async function reconcile(): Promise<void> {
   await reconcileQaCases();
 }
 
-/** The same for every account with a plan — what the ticker and a run's ending do. */
-async function reconcileEveryone(): Promise<void> {
-  for (const { userId } of await planOwners()) {
-    try {
-      await withUser(userId, reconcile);
-    } catch (err) {
-      console.error(`[scheduler] reconcile failed for user ${userId}:`, err);
-    }
-  }
-}
-
 async function safeTick() {
   if (running) return; // a tick that outlasts its interval must not overlap itself
   running = true;
   try {
-    await reconcileEveryone();
+    await reconcile();
     await tick();
   } catch (e) {
     console.error("[ticket-executor] scheduler tick failed:", e);
@@ -1106,7 +1074,7 @@ async function settleNow() {
   }
   running = true;
   try {
-    await reconcileEveryone();
+    await reconcile();
   } catch (e) {
     console.error("[ticket-executor] reconcile after a D-Agent run failed:", e);
   } finally {
@@ -1136,7 +1104,7 @@ export function startScheduler() {
 /** Run one tick on demand, for the "Run now" button. */
 export async function tickNow(): Promise<TickReport> {
   await reconcile();
-  return tick(new Date(), await requireUserId());
+  return tick();
 }
 
 /**

@@ -215,7 +215,6 @@ export default function TicketExecutor() {
     hoursPerStoryPoint: 6,
     gitUserName: "",
     gitUserEmail: "",
-    isAdmin: false,
   });
   const [reviews, setReviews] = useState<Record<string, ReviewData>>({});
   // True while a ticket's Resolve Review data is being (re)fetched — lets the
@@ -1692,7 +1691,7 @@ export default function TicketExecutor() {
                     projectOptions={projectOptions}
                     branch={selBranch}
                     cdCommand={selCdCommand}
-                    onOpenTerminal={settings.isAdmin ? () => openTerminal(t.id, getRootRepo(t)) : undefined}
+                    onOpenTerminal={() => openTerminal(t.id, getRootRepo(t))}
                     ctaTitle={ctaTitle}
                     ctaSub={ctaSub}
                     action={action}

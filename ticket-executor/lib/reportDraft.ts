@@ -3,7 +3,7 @@
 // The rules about what a report *is* live in `lib/report.ts`, which has no
 // database; this file is only the row it is stored in.
 
-import { prisma, requireUserId } from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 import { REPORT_TASKS, emptyDraft, emptyTasks, type ReportDraftState } from "@/lib/report";
 
 type DraftKey = {
@@ -54,7 +54,7 @@ export async function saveDraft(k: DraftKey, state: ReportDraftState): Promise<v
   const key = rowKey(k);
   const value = normalize(state, state.name);
   await prisma.reportDraft.upsert({
-    where: { userId_key: { userId: await requireUserId(), key } },
+    where: { key },
     create: { key, reportDay: k.day, state: value },
     update: { state: value },
   });
@@ -71,7 +71,7 @@ export async function markSent(k: DraftKey, state: ReportDraftState, text: strin
   const value = normalize(state, state.name);
   const sentAt = new Date();
   await prisma.reportDraft.upsert({
-    where: { userId_key: { userId: await requireUserId(), key } },
+    where: { key },
     create: { key, reportDay: k.day, state: value, sentText: text, sentAt },
     update: { state: value, sentText: text, sentAt },
   });

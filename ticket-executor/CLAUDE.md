@@ -26,7 +26,7 @@ migration backfills existing rows). Next `16.2.10` / React `19.2.4` (middleware 
 runner beyond `node --test`; ask before adding tooling.
 
 ## Where code lives
-- **Shell** — `app/(app)/*` under one layout (`AppReactor` + `Sidebar`); `/login` outside; pages never render a
+- **Shell** — `app/(app)/*` under one layout (`AppReactor` + `Sidebar`); pages never render a
   `<Reactor>`. Header = `PageHeading` + `NotificationCenter` + `ProviderBadge`; page controls on a `PageToolbar`
   between header and `<main>`, never inside `<main>` (clips dropdowns).
 - **Ticket Execution UI** — `app/TicketExecutor.tsx` is the only stateful container; `app/ticket-executor/` is
@@ -37,16 +37,9 @@ runner beyond `node --test`; ask before adding tooling.
   `lib/workflow/`, engine in `lib/dagent/`. **`app/api/dagent/runs/*` import `lib/dagent` (`index.ts`) only.**
 - **Pure rule modules** — `identity`, `sprintPlan`, `notifications`, `ticketLifecycle`: no Prisma, no provider,
   tested in ~1s. A rule acted on unattended lives here, not in a route or component.
-- **Providers** — `lib/tickets.ts` dispatches on `ProviderId`; clients `lib/ado.ts` / `lib/github.ts`. **Auth** —
-  accounts: `User` / `Session` / `EmailVerificationToken`; register → email link (`lib/mailer.ts`, SMTP; no `SMTP_HOST` = logged)
-  → `pending` until an admin approves on `/users` (`ADMIN_EMAIL` skips approval and becomes `admin`); pure helpers in
-  `lib/authCore.ts`, DB sessions in `lib/auth.ts`, `proxy.ts` gate, `/login` + `/api/auth/{login,logout,register,verify,resend}` public.
-  **Data is per user**: `lib/prisma.ts` is a client extension that filters every read/write of the user-owned tables
-  (`SCOPED`, plus children through `CHILD_OF`) by the current user and stamps `userId` on create. A request resolves it from the
-  session cookie; anything detached (a run's `drive()`, scheduler, push watcher, SSE poll) runs in `withUser(id, …)`, and only
-  boot-time sweeps use `withAllUsers()` (`lib/userContext.ts`). No context = a thrown error, never an unfiltered query.
-  Compound keys that include `userId` take `await requireUserId()`; cache keys carry it. Rows from before accounts have
-  `userId ""` and the first admin login claims them (`claimLegacyRows()`).
+- **Providers** — `lib/tickets.ts` dispatches on `ProviderId`; clients `lib/ado.ts` / `lib/github.ts`. **Single user, no login** — there is no
+  account, session or `userId`; `next dev` / `next start` bind `127.0.0.1` and compose publishes the port on loopback only.
+  The machine's own access is the only gate, so never expose the port.
 - **Boot** — `instrumentation.ts` installs bundled `skills/` + `agents/`, then starts the scheduler, plus the
   read-only push watcher (`lib/push.ts`, `lib/pushWatcher.ts`, `app/api/push/*`,
   `public/sw.js`, `app/manifest.ts` — iOS push needs a Home-Screen install, `display: "standalone"`).
@@ -138,8 +131,8 @@ After touching `lib/dagent/` or `lib/workflow/`:
 - **Identity** (`identityEmail` / `identityName`) lives on that row, not `Setting`. `isMine()` / `mineOnly()`
   (`lib/identity.ts`) are the only answer; **empty identity = no filter, and `isMine` is false** for every ticket.
 - **Claude account** = `lib/claudeAccounts.ts` only: saved `ClaudeCredential` rows (Settings → Claude, OAuth token
-  encrypted, passed as `CLAUDE_CODE_OAUTH_TOKEN`) in priority order, then — for an **admin only** — the machine's `~/.claude` login as the last
-  resort (a user with no usable saved credential gets `NO_CLAUDE_ACCOUNT`, never the owner's quota) (only `IS_SANDBOX=1` added at uid 0). `runWithClaudeAccounts()` re-runs a turn on the next account when
+  encrypted, passed as `CLAUDE_CODE_OAUTH_TOKEN`) in priority order, then the machine's `~/.claude` login as the last
+  resort (only `IS_SANDBOX=1` added at uid 0). `runWithClaudeAccounts()` re-runs a turn on the next account when
   `classifyFailure()` (`lib/claudeAuth.ts`, pure) says limit (→ `limitedUntil`) or auth (→ `invalidAt`, bell asks to
   replace it, as for a known expiry). D-Agent turns + Flow Runner `runTurn()` fall back; Ask takes the first ready
   account; Slack and the terminal stay on the machine login. The PAT reaches agents
@@ -224,7 +217,7 @@ appears, disappears or moves animates in and out, and the layout around it eases
 - **Root repo is per ticket** (`RootRepoProjectMap`), re-validated server-side before any spawn. **Preflight checks go
   in `lib/preflight.ts`**: `runPreflight()` (System Check), `validateRootRepo()` + `validateAgentAccess()`.
 - **Host and container must not run at once** — `reconcileOrphans()` fails any `running` D-Agent row it doesn't hold.
-- **`lib/terminal.ts` (admin only: `POST /api/tickets/[id]/terminal` is 403 otherwise, the button is hidden) / `lib/ask.ts` spawn `claude` but are deliberately not runs** — no graph, worktree, `DagentRun`
+- **`lib/terminal.ts` / `lib/ask.ts` spawn `claude` but are deliberately not runs** — no graph, worktree, `DagentRun`
   row or admission; one Ask session per Root repo; needing a schema or gate makes it an engine run.
 - **No hard spend ceiling by design** (Cancel stops a run). `Setting.ticketBudgetUsd` is a soft limit
   (`lib/execution/budget.ts`): over it, the scheduler stops auto-retry and auto review fix for that ticket and My Sprint

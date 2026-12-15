@@ -41,7 +41,7 @@ cp .env.example .env          # then edit it
 
 Fill in `.env` — every variable is documented inline in `.env.example`. The
 minimum is `DATABASE_URL`; you almost certainly also want
-`ADMIN_EMAIL` (plus SMTP settings to send verification mail) and `SETTINGS_ENC_KEY`.
+`SETTINGS_ENC_KEY`.
 
 > `.env.local` is also read, and Next.js loads it *after* `.env`, so it wins.
 > Use one file only.
@@ -193,11 +193,8 @@ npm run build    # production build
 npm run start    # serve the production build
 ```
 
-Open the app and choose **Create one** on the login page: register with the
-`ADMIN_EMAIL` address and click the link in the verification email (printed in
-the server log when `SMTP_HOST` is empty). That account is the admin. Everyone
-else verifies their email and then waits for the admin to approve them on the
-**Users** page.
+The app has no login: it is a single-user tool that listens on `127.0.0.1` only, so
+only this machine can reach it. Do not expose the port to a network.
 
 ### Host or container — never both at once
 

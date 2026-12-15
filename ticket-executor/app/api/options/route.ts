@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma, requireUserId } from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "kind must be rootRepo/project/skill and value must be non-empty" }, { status: 400 });
   }
   await prisma.savedOption.upsert({
-    where: { userId_kind_value: { userId: await requireUserId(), kind, value } },
+    where: { kind_value: { kind, value } },
     create: { kind, value },
     update: {},
   });

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { validateRootRepo } from "@/lib/preflight";
-import { prisma, requireUserId } from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 import { resolveCredential } from "@/lib/providerCredentials";
 import { getOrCreateSetting } from "@/lib/settings";
 import { normalizeProvider } from "@/lib/tickets";
@@ -42,7 +42,7 @@ export async function POST(req: Request) {
   if (!valid.ok) return NextResponse.json({ error: valid.error }, { status: 400 });
   const { provider, org } = await scope(typeof body.provider === "string" ? body.provider : "");
   await prisma.rootRepoProjectMap.upsert({
-    where: { userId_provider_org_project: { userId: await requireUserId(), provider, org, project } },
+    where: { provider_org_project: { provider, org, project } },
     create: { provider, org, project, rootRepo },
     update: { rootRepo },
   });

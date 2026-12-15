@@ -6,12 +6,8 @@
 // is out of quota, or because its token was rejected, is re-run at once on the
 // next account; the spent/rejected credential is marked so later turns skip it.
 // The rules themselves live in `lib/claudeAuth.ts`.
-//
-// The machine login belongs to whoever owns the machine, so only an admin falls
-// back to it: any other user with no usable saved credential gets no account,
-// and a turn says so instead of spending the owner's quota.
 
-import { prisma, requireUserId } from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 import { decryptSecret, encryptSecret } from "@/lib/crypto";
 import {
   classifyFailure, credentialEnv, credentialStatus, parseCredentialInput, usableInOrder, type CredentialStatus,
@@ -28,33 +24,25 @@ const LOCAL_ACCOUNT: ClaudeAccount = { id: null, label: "this machine's login", 
 
 const nameOf = (c: { label: string; priority: number }) => c.label || `credential #${c.priority + 1}`;
 
-async function machineLoginAllowed(): Promise<boolean> {
-  const user = await prisma.user.findUnique({ where: { id: await requireUserId() }, select: { role: true } });
-  return user?.role === "admin";
-}
-
-export const NO_CLAUDE_ACCOUNT = "No Claude account: add a Claude token in Settings → Claude (this machine's login is for the admin only).";
-
-/** The accounts to try, in order, ending with the machine login for an admin. A table that
- *  cannot be read leaves just the machine login (admin) or nothing. */
+/** The accounts to try, in order, ending with the machine login. Never throws:
+ *  a table that cannot be read leaves the machine login, as before this existed. */
 export async function claudeAccounts(): Promise<ClaudeAccount[]> {
-  const local = (await machineLoginAllowed()) ? [LOCAL_ACCOUNT] : [];
   try {
     const rows = usableInOrder(await prisma.claudeCredential.findMany());
     const saved = rows.flatMap((r) => {
       const token = decryptSecret(r.token);
       return token ? [{ id: r.id, label: nameOf(r), env: credentialEnv(token) }] : [];
     });
-    return [...saved, ...local];
+    return [...saved, LOCAL_ACCOUNT];
   } catch (e) {
     console.error("[claude-accounts] could not read saved credentials", e);
-    return local;
+    return [LOCAL_ACCOUNT];
   }
 }
 
 /** The account an interactive session (Ask) starts on: the first usable one. */
-export async function firstClaudeAccount(): Promise<ClaudeAccount | null> {
-  return (await claudeAccounts())[0] ?? null;
+export async function firstClaudeAccount(): Promise<ClaudeAccount> {
+  return (await claudeAccounts())[0];
 }
 
 type Attempt = { ok: boolean; error: string; text?: string };
@@ -71,7 +59,6 @@ export async function runWithClaudeAccounts<R extends Attempt>(
   combine: (abandoned: R[], last: R) => R = (_a, last) => last,
 ): Promise<R> {
   const accounts = await claudeAccounts();
-  if (!accounts.length) throw new Error(NO_CLAUDE_ACCOUNT);
   const abandoned: R[] = [];
   for (const account of accounts) {
     if (accounts.length > 1) log(`Claude account: ${account.label}`, false);
@@ -94,8 +81,8 @@ export async function runWithClaudeAccounts<R extends Attempt>(
       await prisma.claudeCredential.update({ where: { id: account.id }, data: { invalidAt: new Date(), lastError } }).catch(() => null);
     }
   }
-  // Only a non-admin gets here: every saved credential failed and there is no machine login to fall back to.
-  throw new Error(NO_CLAUDE_ACCOUNT);
+  // Unreachable: the machine login always ends the list and always returns.
+  throw new Error("no Claude account left to run the turn");
 }
 
 // ---- management (Settings → Claude) ----
